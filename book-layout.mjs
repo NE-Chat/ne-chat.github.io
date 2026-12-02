@@ -1,16 +1,35 @@
-export const BOOK_ASPECT=1585/992;
-export const COMPACT_QUERY='(max-width:900px), (pointer:coarse)';
-// Portrait is a close camera view. Only decorative edges can leave the screen;
-// content remains inside the selected page's visible safe area.
-export function bookLayout(w,h,view='left',compact=false){
- const portrait=compact&&h>w;
- const edge=portrait?6:Math.max(4,Math.min(22,w*.008));
- const availableWidth=w-edge*2,top=20,bottom=portrait?4:6;
- const availableHeight=h-top-bottom;
- const width=portrait?Math.max(availableWidth/.394,availableHeight*BOOK_ASPECT):Math.min(availableWidth,availableHeight*BOOK_ASPECT);
- const height=width/BOOK_ASPECT,side=view==='right'?'right':'left';
- const left=w/2-width*(portrait?(side==='right'?.697:.303):.5);
- const y=top+(availableHeight-height)/2,pageWidth=width*.394;
- const inset=portrait?Math.max(width*.022,(pageWidth-availableWidth)/2+18):width*.028;
- return {width,height,left,top:y,portrait,view:portrait?side:'spread',pageInset:inset,headerWidth:portrait?w-8:width*.94,headerTop:Math.max(2,y+height*.045-16)};
+// CSS-pixel geometry for a single physical book, independent of camera pose.
+export const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+export function bookLayout(width, height) {
+  const single = width < 700 || (height > width * 1.08 && width < 1100);
+  const pageWidth = single ? width : width / 2;
+  const ribbonWidth = clamp(pageWidth * .77 / 8 - 4, 25, 32);
+  const ribbonHeight = ribbonWidth * 3.8;
+  const top = Math.round(ribbonHeight * .8 + 8);
+  const pageHeight = Math.max(150, height - top);
+  const paddingX = clamp(pageWidth * .065, 20, 92);
+  const paddingTop = clamp(pageHeight * .08, 22, 70);
+  const contentWidth = pageWidth - paddingX * 2;
+  const contentHeight = pageHeight - paddingTop - 46;
+  // Capacity depends on readable minimum dimensions, never on item count.
+  const columns = clamp(Math.floor((contentWidth + 12) / 96), 1, 6);
+  const rows = clamp(Math.floor((contentHeight - 36 + 12) / 145), 1, 4);
+  const capacity = Math.min(12, columns * rows);
+  const gridRows = Math.ceil(capacity / columns);
+  const cardWidth = Math.max(36, Math.min(172,
+    (contentWidth - (columns - 1) * 12) / columns,
+    ((contentHeight - 36 - (gridRows - 1) * 12) / gridRows - 26) * 2 / 3));
+  return {width,height,single,pageWidth,pageHeight,bookWidth:pageWidth*2,top,
+    ribbonWidth,ribbonHeight,paddingX,paddingTop,columns,capacity,cardWidth};
+}
+export function cameraFor(m, side='left', overview=false) {
+  if (overview) {
+    const scale = Math.min((m.width-24)/m.bookWidth,(m.height-32)/(m.pageHeight+m.ribbonHeight),.88);
+    return {x:(m.width-m.bookWidth*scale)/2,y:(m.height-(m.pageHeight+m.ribbonHeight)*scale)/2+m.ribbonHeight*scale,scale};
+  }
+  return {x:m.single&&side==='right'?-m.pageWidth:0,y:m.top,scale:1};
+}
+export function stackDepth(position,count) {
+  const p=count>2?clamp(position/(count-2),0,1):0;
+  return {left:2+13*p,right:15-13*p};
 }

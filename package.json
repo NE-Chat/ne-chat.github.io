@@ -1,0 +1,15 @@
+{
+  "name": "ne-physical-book",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "node --test tests/core.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:touch": "node tests/touch.mjs",
+    "test:deploy": "node tests/deploy.mjs",
+    "test:turn": "node tests/turn-visual.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {"playwright": "1.62.1"}
+}
