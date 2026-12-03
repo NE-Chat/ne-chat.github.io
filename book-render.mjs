@@ -44,12 +44,11 @@ export function makePage(page,index,worlds) {
   tools.append(home,close,overview);sheet.append(tools);return sheet;
 }
 
-const colors=['#424b45','#556052','#454d61','#655348','#565264','#4d6260','#65566a','#646256'];
 export function createBookmarks(container,bookmarks,onChoose) {
   container.replaceChildren();
   return bookmarks.map((bookmark,i)=>{
     const button=node('button','bookmark');button.type='button';button.dataset.category=bookmark.category;button.dataset.owner=String(bookmark.page);
-    button.style.setProperty('--ribbon-color',colors[i]);button.style.rotate=`${[0,-.8,.5,-.4,.7,-.6,.3,-.2][i]}deg`;
+    button.style.rotate=`${[0,-.5,.3,-.3,.4,-.4,.2,-.2][i]}deg`;
     button.append(node('span','',bookmark.label));button.setAttribute('aria-label',`${bookmark.label} 책갈피`);
     button.addEventListener('click',()=>onChoose(bookmark.category));container.append(button);
     // A permanent lane belongs to the sheet, measured outwards from the hinge.

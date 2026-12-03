@@ -1,7 +1,7 @@
 import {catalog} from './characters.js';
-import {bookLayout,cameraFor,stackDepth,clamp} from './book-layout.mjs';
+import {bookLayout,coverLayout,closedCameraFor,cameraFor,stackDepth,clamp} from './book-layout.mjs?v=physical-2';
 import {buildVolume,readingStep,readingAnchor,locateAnchor,jumpRoute} from './catalog-core.mjs';
-import {makePage,createBookmarks,placeBookmarks,showCharacter,labels} from './book-render.mjs';
+import {makePage,createBookmarks,placeBookmarks,showCharacter,labels} from './book-render.mjs?v=physical-2';
 import {createLeaf} from './page-turn.mjs';
 
 const $=s=>document.querySelector(s);
@@ -17,8 +17,7 @@ function setPose(p) {pose=p;camera.style.transform=`translate3d(${p.x}px,${p.y}p
 const mix=(a,b,t)=>Object.fromEntries(Object.keys(a).map(k=>[k,a[k]+(b[k]-a[k])*t]));
 const ease=t=>t*t*(3-2*t);
 function closedCamera() {
-  const fit=cameraFor(layout,'left',true),scale=Math.min(fit.scale*1.35,.74);
-  return {x:layout.width/2-layout.pageWidth*1.5*scale,y:(layout.height-layout.pageHeight*scale)/2,scale};
+  return closedCameraFor(coverLayout(layout));
 }
 function animate(duration,draw) {
   return new Promise(resolve=>{
@@ -30,10 +29,11 @@ function animate(duration,draw) {
     frame=requestAnimationFrame(tick);
   });
 }
-function applyGeometry() {
-  for(const [key,value] of Object.entries({'book-w':layout.bookWidth,'page-w':layout.pageWidth,'page-h':layout.pageHeight,
-    'pad-x':layout.paddingX,'pad-top':layout.paddingTop,'ribbon-w':layout.ribbonWidth,'ribbon-h':layout.ribbonHeight,'card-w':layout.cardWidth,'perspective':layout.pageWidth*5}))book.style.setProperty(`--${key}`,`${value}px`);
+function applyGeometry(geometry=layout) {
+  for(const [key,value] of Object.entries({'book-w':geometry.bookWidth,'page-w':geometry.pageWidth,'page-h':geometry.pageHeight,
+    'pad-x':layout.paddingX,'pad-top':layout.paddingTop,'ribbon-w':geometry.ribbonWidth,'ribbon-h':geometry.ribbonHeight,'ribbon-font':14*geometry.ribbonWidth/layout.ribbonWidth,'card-w':layout.cardWidth,'perspective':geometry.pageWidth*5}))book.style.setProperty(`--${key}`,`${value}px`);
   book.style.setProperty('--columns',layout.columns);
+  $('.contact-shadow').style.left='0px';$('.contact-shadow').style.width=`${geometry.bookWidth}px`;
   viewport.dataset.mode=layout.single?'single':'spread';
   viewport.dataset.width=String(layout.width);viewport.dataset.height=String(layout.height);
 }
@@ -127,9 +127,28 @@ async function chooseCategory(category,home=false) {
 }
 
 // The cover, binding and paper bodies are the SAME objects throughout entry.
+function openingGeometry(compact,progress) {
+  const pageWidth=compact.pageWidth+(layout.pageWidth-compact.pageWidth)*progress;
+  const pageHeight=compact.pageHeight+(layout.pageHeight-compact.pageHeight)*progress;
+  const ribbonWidth=compact.ribbonWidth+(layout.ribbonWidth-compact.ribbonWidth)*progress;
+  return {...layout,pageWidth,pageHeight,bookWidth:pageWidth*2,ribbonWidth,ribbonHeight:ribbonWidth*3.8};
+}
+function setBindingOpen(open,geometry) {
+  $('#front-cover').style.transform=`rotateY(${-180*open}deg) translateZ(4px)`;
+  $('#left-body').style.transform=`rotateY(${180*(1-open)}deg)`;
+  for(const b of bookmarks) {
+    const angle=b.page<=state.position?Math.PI*(1-open):Math.PI,d=b.u*geometry.pageWidth;
+    b.node.style.left=`${geometry.pageWidth-Math.cos(angle)*d}px`;
+    b.node.style.transform=b.page<=state.position?`translateZ(${Math.sin(angle)*d}px) rotateY(${angle}rad)`:'none';
+    b.node.toggleAttribute('data-cover-back',b.page<=state.position&&angle>Math.PI/2);
+  }
+  const shadow=$('.contact-shadow');
+  shadow.style.left=`${geometry.pageWidth*(1-open)}px`;
+  shadow.style.width=`${geometry.pageWidth*(1+open)}px`;
+}
 function finishEntry() {
   activeCancel?.();state.phase='ready';viewport.dataset.phase='ready';
-  $('#front-cover').style.transform='rotateY(-180deg) translateZ(4px)';
+  applyGeometry();setBindingOpen(1,layout);
   $('#left-body').style.transform='none';book.style.transform='none';
   for(const b of bookmarks)b.node.style.transform='none';
   $('.contact-shadow').style.opacity='1';$('.contact-shadow').style.filter='none';
@@ -138,19 +157,13 @@ function finishEntry() {
 async function enter() {
   $('#skip').textContent='건너뛰기';
   state.phase='opening';viewport.dataset.phase='opening';setBusy(true);
-  const fit=cameraFor(layout,'left',true),closed=closedCamera();
+  const compact=coverLayout(layout),fit=cameraFor(compact,'left',true),closed=closedCamera();
   const reading=cameraFor(layout,state.side),token=generation;
-  const ok=await animate(3600,t=>{
-    const fall=clamp(t/.24,0,1),open=clamp((t-.19)/.48,0,1),zoom=clamp((t-.68)/.32,0,1);
-    const openingPose=mix(closed,fit,ease(open));setPose(mix(openingPose,reading,ease(zoom)));
-    book.style.transform=`translateY(${-65*(1-fall)}px) rotateX(${13*(1-fall)}deg)`;
-    $('#front-cover').style.transform=`rotateY(${-180*ease(open)}deg) translateZ(4px)`;
-    $('#left-body').style.transform=`rotateY(${180*(1-ease(open))}deg)`;
-    for(const b of bookmarks)if(b.page<=state.position) {
-      const angle=Math.PI*(1-ease(open)),d=b.u*layout.pageWidth;
-      b.node.style.left=`${layout.pageWidth-Math.cos(angle)*d}px`;
-      b.node.style.transform=`translateZ(${Math.sin(angle)*d}px) rotateY(${angle}rad)`;
-    }
+  const ok=await animate(3400,t=>{
+    const fall=ease(clamp(t/.23,0,1)),open=ease(clamp((t-.24)/.43,0,1)),zoom=ease(clamp((t-.71)/.29,0,1));
+    const geometry=openingGeometry(compact,zoom);applyGeometry(geometry);setBindingOpen(open,geometry);
+    const openingPose=mix(closed,fit,open);setPose(mix(openingPose,reading,zoom));
+    book.style.transform=`translateY(${-38*(1-fall)}px) rotateX(${10*(1-fall)}deg)`;
     $('.contact-shadow').style.opacity=String(.25+.75*fall);$('.contact-shadow').style.filter=`blur(${14*(1-fall)}px)`;
   });
   if(ok&&token===generation)finishEntry();
@@ -158,13 +171,12 @@ async function enter() {
 async function closeBook() {
   if(busy||state.phase!=='ready')return;
   state.phase='closing';viewport.dataset.phase='closing';setBusy(true);
-  const from={...pose},closed=closedCamera();
+  const from={...pose},compact=coverLayout(layout),fit=cameraFor(compact,'left',true),closed=closedCamera();
   const token=generation;
-  const ok=await animate(1100,t=>{
-    setPose(mix(from,closed,t));
-    $('#front-cover').style.transform=`rotateY(${-180*(1-t)}deg) translateZ(4px)`;
-    $('#left-body').style.transform=`rotateY(${180*t}deg)`;
-    for(const b of bookmarks)if(b.page<=state.position){const angle=Math.PI*t,d=b.u*layout.pageWidth;b.node.style.left=`${layout.pageWidth-Math.cos(angle)*d}px`;b.node.style.transform=`translateZ(${Math.sin(angle)*d}px) rotateY(${angle}rad)`;}
+  const ok=await animate(1700,t=>{
+    const zoom=ease(clamp(t/.5,0,1)),close=ease(clamp((t-.52)/.48,0,1));
+    const geometry=openingGeometry(compact,1-zoom);applyGeometry(geometry);setBindingOpen(1-close,geometry);
+    setPose(mix(mix(from,fit,zoom),closed,close));
   });
   if(ok&&token===generation){state.phase='closed';state.overview=false;viewport.dataset.phase='closed';$('#skip').textContent='펼치기';setBusy(false);}
 }
@@ -189,8 +201,7 @@ function resize() {
   }
   applyGeometry();render();setPose(cameraFor(layout,state.side,state.overview));
   if(state.phase==='closed') {
-    setPose(closedCamera());
-    for(const b of bookmarks)if(b.page<=state.position){b.node.style.left=`${layout.pageWidth+b.u*layout.pageWidth}px`;b.node.style.transform='rotateY(180deg)';}
+    const compact=coverLayout(layout);applyGeometry(compact);setBindingOpen(0,compact);setPose(closedCamera());
   }else if(state.phase!=='ready')finishEntry();save();
 }
 let resizeFrame=0;
@@ -307,10 +318,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){pointers.c
 bookmarks=createBookmarks($('#bookmarks'),volume.bookmarks,chooseCategory);applyGeometry();render();
 // Prepare the closed pose before the first paint/asset decode; no open-book flash.
 {
+  const compact=coverLayout(layout);applyGeometry(compact);setBindingOpen(0,compact);
   setPose(closedCamera());
-  $('#front-cover').style.transform='rotateY(0deg) translateZ(4px)';
-  $('#left-body').style.transform='rotateY(180deg)';
-  book.style.transform='translateY(-65px) rotateX(13deg)';
+  book.style.transform='translateY(-38px) rotateX(10deg)';
 }
 // Decode the existing cover before starting; failure still leaves a usable book.
 const cover=new Image();cover.src='./cover.webp';
