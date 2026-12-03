@@ -29,6 +29,17 @@ export function cameraFor(m, side='left', overview=false) {
   }
   return {x:m.single&&side==='right'?-m.pageWidth:0,y:m.top,scale:1};
 }
+// The closed cover keeps the 1024 × 1536 artwork's proportions on every screen.
+// Only after the hinge is flat do the paper dimensions expand into reading mode.
+export function coverLayout(m) {
+  const pageHeight=Math.min(m.pageHeight,780),pageWidth=pageHeight*2/3;
+  const ribbonWidth=Math.min(m.ribbonWidth,pageWidth*.77/8-3);
+  return {...m,pageWidth,pageHeight,bookWidth:pageWidth*2,ribbonWidth,ribbonHeight:ribbonWidth*3.8};
+}
+export function closedCameraFor(m) {
+  const scale=Math.min((m.width-48)/m.pageWidth,(m.height-76)/m.pageHeight,.82);
+  return {x:m.width/2-m.pageWidth*1.5*scale,y:(m.height-m.pageHeight*scale)/2+12,scale};
+}
 export function stackDepth(position,count) {
   const p=count>2?clamp(position/(count-2),0,1):0;
   return {left:2+13*p,right:15-13*p};
