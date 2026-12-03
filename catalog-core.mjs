@@ -12,7 +12,7 @@ export function buildVolume(characters,capacity=PAGE_SIZE) {
   const pages=[],bookmarks=[];
   for(const [category,label] of CATEGORIES) {
     bookmarks.push({category,label,page:pages.length,lane:bookmarks.length});
-    if(category==='all')pages.push({type:'front',category},{type:'title',category});
+    if(category==='all')pages.push({type:'front',category});
     else pages.push({type:'world',category});
     const items=filteredCharacters(characters,category);
     for(let i=0;i<Math.max(1,items.length);i+=capacity)pages.push({type:'characters',category,items:items.slice(i,i+capacity)});

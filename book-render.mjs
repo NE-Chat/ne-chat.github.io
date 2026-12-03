@@ -7,11 +7,13 @@ export function makePage(page,index,worlds) {
   const sheet=node('section',`paper-page ${index%2?'right':'left'}`);
   sheet.dataset.page=String(index);sheet.dataset.category=page.category;sheet.dataset.kind=page.type;sheet.setAttribute('aria-label',`${index+1}페이지`);
   const content=node('div','page-content');sheet.append(node('div','page-frame'),content);
-  if(page.type==='front')content.classList.add('front-page'),content.append(node('div','monogram','NE'),node('div','title-rule'));
-  if(page.type==='title')content.classList.add('title-page'),content.append(node('h1','book-title','도감'),node('div','title-rule'));
+  if(page.type==='front'||page.type==='world') {
+    const sigil=node('img','category-sigil');sigil.src=`./sigil-${page.category}.png`;sigil.alt='';sigil.setAttribute('aria-hidden','true');sheet.prepend(sigil);
+  }
+  if(page.type==='front')content.classList.add('front-page'),content.append(node('h1','monogram','NE'),node('div','title-rule'),node('p','book-subtitle','도감'));
   if(page.type==='world') {
-    content.classList.add('world-page');const emblem=node('img','world-ornament');emblem.src=`./emblem-${page.category}.svg`;emblem.alt='';
-    content.append(node('h1','world-heading','세계관'),emblem,node('h2','world-name',labels[page.category]));
+    content.classList.add('world-page');
+    content.append(node('p','world-heading','세계관'),node('h1','world-name',labels[page.category]),node('div','title-rule'));
     if(worlds?.[page.category]) {
       const copy=node('p','world-copy',worlds[page.category]);
       // The book owns horizontal/pinch gestures; this region owns touch scrolling.
@@ -50,6 +52,7 @@ export function createBookmarks(container,bookmarks,onChoose) {
     const button=node('button','bookmark');button.type='button';button.dataset.category=bookmark.category;button.dataset.owner=String(bookmark.page);
     button.style.rotate=`${[0,-.5,.3,-.3,.4,-.4,.2,-.2][i]}deg`;
     button.append(node('span','',bookmark.label));button.setAttribute('aria-label',`${bookmark.label} 책갈피`);
+    const tip=node('span','bookmark-tip',bookmark.label.slice(0,2));tip.setAttribute('aria-hidden','true');button.append(tip);button.title=bookmark.label;
     button.addEventListener('click',()=>onChoose(bookmark.category));container.append(button);
     // A permanent lane belongs to the sheet, measured outwards from the hinge.
     return {...bookmark,node:button,u:.13+(i+.5)*.77/8};
