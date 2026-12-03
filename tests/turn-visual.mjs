@@ -11,17 +11,19 @@ try {
   await page.evaluate(()=>{if(document.querySelector('#viewport').dataset.phase!=='ready')document.querySelector('#skip').click();});
   const ready=()=>page.waitForFunction(()=>{const v=document.querySelector('#viewport');return v.dataset.phase==='ready'&&v.dataset.busy==='false';});
   await ready();
-  for(let i=0;i<(width===390?3:1);i++){await page.keyboard.press('ArrowRight');await ready();}
+  for(let i=0;i<(width===390?1:0);i++){await page.keyboard.press('ArrowRight');await ready();}
   const from=width-15,y=height*.7,to=from-(width===390?width:width/2)*.46;
   await page.mouse.move(from,y);await page.mouse.down();await page.mouse.move(to,y-20,{steps:12});
   assert.equal(await page.locator('.turn-layer').count(),1);
   const ribbon=page.locator('.turn-ribbon .bookmark[data-category="daily"]');assert.equal(await ribbon.count(),1);
-  const bounds=await ribbon.boundingBox();assert.ok(bounds.y>=-1,`ribbon leaves screen at ${width}: ${bounds.y}`);
+  const receding=await page.locator('.bookmark[data-category="all"]').evaluate(e=>parseFloat(getComputedStyle(e).getPropertyValue('--ribbon-cut')));
+  assert.ok(receding>0&&receding<72,'the previous bookmark recedes continuously during the turn');
+  const bounds=await ribbon.boundingBox();assert.ok(bounds.y>=-1&&bounds.y+bounds.height<=height+1,`bottom ribbon leaves screen at ${width}: ${JSON.stringify(bounds)}`);
   const strips=await page.locator('.turn-strip').evaluateAll(nodes=>nodes.map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height];}));
   assert.ok(strips.flat().every(Number.isFinite));assert.ok(strips.every(r=>r[2]<width&&r[3]<height*2));
   await page.screenshot({path:`artifacts/${kind}/leaf-${width}x${height}.png`});
   await page.mouse.move(width===390?50:width*.5,y-20,{steps:8});await page.mouse.up();await ready();
-  assert.equal(await page.locator('#viewport').getAttribute('data-position'),'4');
+  assert.equal(await page.locator('#viewport').getAttribute('data-position'),'2');
   assert.equal(await page.locator('.turn-layer').count(),0);assert.deepEqual(errors,[]);
   results.push(`${width}×${height}: connected ribbon, finite curved surface, completed leaf`);await page.close();
  }

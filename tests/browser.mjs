@@ -12,7 +12,7 @@ const errors=[],results=[];
 const fixture={characters:Array.from({length:73},(_,i)=>({id:`person-${i}`,name:`인물 ${i} 긴 이름도 보존`,categories:[['daily','fantasy','sentinel','apocalypse','simulation','collab','other'][i%7]],image:'./emblem.svg',description:'선택하고 복사할 수 있는 실제 HTML 텍스트입니다.\n'.repeat(30)})),worlds:{daily:'한낮의 고요한 일상.\n'.repeat(50)}};
 async function context(options={},data=false) {
   const c=await browser.newContext({viewport:{width:1280,height:720},...options});
-  if(data)await c.route('**/characters.js',route=>route.fulfill({contentType:'text/javascript',body:`export const catalog=${JSON.stringify(fixture)}`}));
+  if(data)await c.route(/\/characters\.js(?:\?.*)?$/,route=>route.fulfill({contentType:'text/javascript',body:`export const catalog=${JSON.stringify(fixture)}`}));
   const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   p.on('response',r=>{if(r.status()>=400)errors.push(`${r.status()} ${r.url()}`);});
   await p.goto(base+'/preview/');return {c,p};
@@ -49,8 +49,8 @@ try {
   await p.mouse.up();await ready(p);assert.equal((await inspect(p)).position,2);
   await step(p,'ArrowLeft');assert.equal((await inspect(p)).position,0);
   await p.keyboard.press('o');await ready(p);assert.equal((await inspect(p)).overview,'true');
-  await p.getByRole('button',{name:'판타지 책갈피',exact:true}).click();await ready(p);assert.ok((await inspect(p)).position>2);
-  await p.keyboard.press('Home');await ready(p);await step(p);
+  await p.getByRole('button',{name:'판타지 책갈피',exact:true}).locator('.bookmark-tip').click();await ready(p);assert.ok((await inspect(p)).position>2);
+  await p.keyboard.press('Home');await ready(p);
   // The same ribbon DOM node is carried on the leaf that owns its category.
   await p.evaluate(()=>window.ribbonReference=document.querySelector('[data-category="daily"].bookmark'));
   await p.mouse.move(1260,570);await p.mouse.down();await p.mouse.move(1000,510,{steps:12});
@@ -87,7 +87,8 @@ try {
     assert.deepEqual(a.scroll,[w,h],`${w}×${h}: document overflow`);
     const visible=a.pages[a.mode==='single'?(a.side==='right'?1:0):0];
     assert.ok(Math.abs(visible.x)<1,`${w}×${h}: left gap ${JSON.stringify(a)}`);
-    assert.ok(Math.abs(visible.bottom-h)<1,`${w}×${h}: bottom gap`);
+    assert.ok(Math.abs(visible.y)<1,`${w}×${h}: top gap`);
+    assert.ok(h-visible.bottom>=40&&h-visible.bottom<=60,`${w}×${h}: bottom bookmark margin`);
     const right=a.mode==='single'?visible:a.pages[1];assert.ok(Math.abs(right.right-w)<1,`${w}×${h}: right gap`);
     assert.equal(a.ribbons,8);assert.ok(a.cards>0&&a.cards<=24);
     if(['320x568','390x844','844x390','1280x720','2560x1440','3440x1440','5120x1440'].includes(`${w}x${h}`))await shot(matrix.p,`${w}x${h}-cards`);
@@ -95,7 +96,7 @@ try {
   }
   // Stable identity across repagination, dialog text selection, reload storage.
   await matrix.p.setViewportSize({width:390,height:844});await ready(matrix.p);
-  await matrix.p.keyboard.press('Home');await ready(matrix.p);await step(matrix.p);await step(matrix.p);
+  await matrix.p.keyboard.press('Home');await ready(matrix.p);await step(matrix.p);
   const card=matrix.p.locator('.page-slot:not([inert]) .character-card').first();const id=await card.getAttribute('data-character');
   await card.click();assert.equal(await matrix.p.locator('#character-dialog').evaluate(e=>e.open),true);
   const selected=await matrix.p.locator('#character-description').evaluate(e=>{const r=document.createRange();r.selectNodeContents(e);getSelection().removeAllRanges();getSelection().addRange(r);return getSelection().toString();});
@@ -104,9 +105,8 @@ try {
   assert.ok(await matrix.p.locator(`.page-slot [data-character="${id}"]`).count());
   await matrix.p.setViewportSize({width:390,height:844});await ready(matrix.p);
   assert.ok(await matrix.p.locator(`.page-slot:not([inert]) [data-character="${id}"]`).count());
-  const before=await matrix.p.locator('.page-slot:not([inert]) .character-card').first().getAttribute('data-character');
-  await matrix.p.reload();await ready(matrix.p);assert.ok(await matrix.p.locator(`.page-slot [data-character="${before}"]`).count());
-  results.push('rotation preserves content ID, HTML selection, session restoration');await matrix.c.close();
+  await matrix.p.reload();await ready(matrix.p);assert.equal((await inspect(matrix.p)).position,0);assert.equal((await inspect(matrix.p)).side,'left');
+  results.push('rotation preserves content ID and HTML selection; a new visit opens at the all-category title');await matrix.c.close();
 
   // Synthetic multi-pointer events verify application routing (not real device physics).
   const touch=await context({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});await ready(touch.p);

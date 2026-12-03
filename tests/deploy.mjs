@@ -20,9 +20,9 @@ try {
   const page=await browser.newPage({reducedMotion:'reduce',viewport:{width:390,height:844}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
   await page.goto('http://127.0.0.1:4174'+prefix);await page.waitForFunction(()=>document.querySelector('#viewport').dataset.phase==='ready');
-  assert.equal(await page.locator('.bookmark').count(),8);assert.equal(await page.locator('.character-card').count(),0);
+  assert.equal(await page.locator('.bookmark').count(),8);assert.equal(await page.locator('.character-card').count(),2);
   for(const name of await files('dist')){const r=await page.request.get('http://127.0.0.1:4174'+prefix+name);assert.equal(r.status(),200,name);}
-  assert.deepEqual(errors,[]);results.push(`${prefix}: production empty data, modules and all 25 static files load`);await page.close();
+  assert.deepEqual(errors,[]);results.push(`${prefix}: supplied character data, modules and all static files load`);await page.close();
  }
  console.log(JSON.stringify({results},null,2));await writeFile('artifacts/deploy-results.json',JSON.stringify({results},null,2));
 }finally{await browser?.close();server.kill();}

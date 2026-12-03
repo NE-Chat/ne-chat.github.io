@@ -8,7 +8,7 @@ const characters=Array.from({length:53},(_,i)=>({id:`c-${i}`,name:`이름 ${i}`,
 test('all requested sizes fill the reading viewport, preserve material scale and readable card geometry',()=>{
   for(const [w,h] of sizes) {
     const m=bookLayout(w,h),c=cameraFor(m,'right');
-    assert.equal(c.y+m.pageHeight,h);assert.equal(m.single?m.pageWidth:m.bookWidth,w);
+    assert.equal(c.y,0);assert.equal(c.y+m.pageHeight+m.bottom,h);assert.equal(m.single?m.pageWidth:m.bookWidth,w);
     assert.ok(m.capacity>=1&&m.capacity<=12);assert.ok(m.cardWidth>=50,`${w}×${h}: ${m.cardWidth}`);
     assert.ok(m.ribbonWidth>=25&&m.ribbonWidth<=32);assert.ok(Math.abs(m.ribbonHeight/m.ribbonWidth-3.8)<1e-10);
     const overview=cameraFor(m,'left',true);assert.ok(overview.x>=0);assert.ok(m.bookWidth*overview.scale<w);
