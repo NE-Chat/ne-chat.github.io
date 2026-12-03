@@ -21,7 +21,7 @@ const matrix=(p,offset=0)=>{
 
 // A transaction owns every temporary node. Logical state is committed by the
 // controller only after settling; cancellation restores the old spread.
-export function createLeaf({host,width,front,back,attachments=[],direction=1,grip=.8,packet=1,quality=18}) {
+export function createLeaf({host,width,front,back,attachments=[],restingAttachments=[],direction=1,grip=.8,packet=1,quality=18,targetCategory}) {
   const layer=document.createElement('div');layer.className='turn-layer';layer.inert=true;layer.setAttribute('aria-hidden','true');
   const shadow=document.createElement('div');shadow.className='turn-shadow';layer.append(shadow);
   const count=quality,step=width/count,strips=[];
@@ -35,11 +35,13 @@ export function createLeaf({host,width,front,back,attachments=[],direction=1,gri
     }
     layer.append(strip);strips.push(strip);
   }
-  const ribbons=attachments.map(({node,u})=>{
+  const cuts=({node,category})=>({node,cutBefore:node.getAttribute('aria-current')==='true'?0:72,cutAfter:category===targetCategory?0:72});
+  const resting=restingAttachments.map(cuts);
+  const ribbons=attachments.map(({node,u,category})=>{
     const wrapper=document.createElement('div');wrapper.className='turn-ribbon';
     const parent=node.parentNode,next=node.nextSibling;
     wrapper.append(node);layer.append(wrapper);
-    return {node,u,wrapper,parent,next};
+    return {u,wrapper,parent,next,...cuts({node,category})};
   });
   host.append(layer);
   let progress=0,disposed=false;
@@ -55,12 +57,16 @@ export function createLeaf({host,width,front,back,attachments=[],direction=1,gri
       ribbon.wrapper.style.transform=matrix(parts[i],distance-i*step);
       // Ink on both sides of the cloth reads correctly after crossing the spine.
       ribbon.node.style.transform=p>.5?'scaleX(-1)':'none';
+      const cut=(ribbon.cutBefore+(ribbon.cutAfter-ribbon.cutBefore)*progress)*(1-rise);
+      ribbon.node.style.setProperty('--ribbon-cut',`${cut}%`);
     }
+    for(const ribbon of resting)ribbon.node.style.setProperty('--ribbon-cut',`${ribbon.cutBefore+(ribbon.cutAfter-ribbon.cutBefore)*progress}%`);
     shadow.style.opacity=String(rise*.65);shadow.style.transform=`scaleX(${p>.5?-1:1}) scaleX(${.2+rise*.7})`;
   }
   function dispose() {
     if(disposed)return;disposed=true;
-    for(const {node,parent,next} of ribbons){node.style.transform='none';parent.insertBefore(node,next?.parentNode===parent?next:null);}
+    for(const {node,parent,next} of ribbons){node.style.transform='none';node.style.removeProperty('--ribbon-cut');parent.insertBefore(node,next?.parentNode===parent?next:null);}
+    for(const {node} of resting)node.style.removeProperty('--ribbon-cut');
     layer.remove();
   }
   update(0);

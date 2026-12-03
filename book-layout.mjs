@@ -5,12 +5,12 @@ export function bookLayout(width, height) {
   const pageWidth = single ? width : width / 2;
   const ribbonWidth = clamp(pageWidth * .77 / 8 - 4, 25, 32);
   const ribbonHeight = ribbonWidth * 3.8;
-  const top = Math.round(ribbonHeight * .8 + 8);
-  const pageHeight = Math.max(150, height - top);
+  const top = 0,bottom = Math.round(ribbonHeight * .28 + 18);
+  const pageHeight = Math.max(150, height - bottom);
   const paddingX = clamp(pageWidth * .065, 20, 92);
-  const paddingTop = clamp(pageHeight * .08, 22, 70);
+  const paddingTop = clamp(pageHeight * .08, 32, 70),footer=Math.ceil(ribbonHeight*.72+10);
   const contentWidth = pageWidth - paddingX * 2;
-  const contentHeight = pageHeight - paddingTop - 46;
+  const contentHeight = pageHeight - paddingTop - footer;
   // Capacity depends on readable minimum dimensions, never on item count.
   const columns = clamp(Math.floor((contentWidth + 12) / 96), 1, 6);
   const rows = clamp(Math.floor((contentHeight - 36 + 12) / 145), 1, 4);
@@ -19,13 +19,13 @@ export function bookLayout(width, height) {
   const cardWidth = Math.max(36, Math.min(172,
     (contentWidth - (columns - 1) * 12) / columns,
     ((contentHeight - 36 - (gridRows - 1) * 12) / gridRows - 26) * 2 / 3));
-  return {width,height,single,pageWidth,pageHeight,bookWidth:pageWidth*2,top,
-    ribbonWidth,ribbonHeight,paddingX,paddingTop,columns,capacity,cardWidth};
+  return {width,height,single,pageWidth,pageHeight,bookWidth:pageWidth*2,top,bottom,
+    ribbonWidth,ribbonHeight,paddingX,paddingTop,footer,columns,capacity,cardWidth};
 }
 export function cameraFor(m, side='left', overview=false) {
   if (overview) {
     const scale = Math.min((m.width-24)/m.bookWidth,(m.height-32)/(m.pageHeight+m.ribbonHeight),.88);
-    return {x:(m.width-m.bookWidth*scale)/2,y:(m.height-(m.pageHeight+m.ribbonHeight)*scale)/2+m.ribbonHeight*scale,scale};
+    return {x:(m.width-m.bookWidth*scale)/2,y:(m.height-(m.pageHeight+m.ribbonHeight*.3)*scale)/2,scale};
   }
   return {x:m.single&&side==='right'?-m.pageWidth:0,y:m.top,scale:1};
 }

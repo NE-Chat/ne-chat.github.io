@@ -1,8 +1,8 @@
-import {catalog} from './characters.js';
-import {bookLayout,coverLayout,closedCameraFor,cameraFor,stackDepth,clamp} from './book-layout.mjs?v=physical-2';
-import {buildVolume,readingStep,readingAnchor,locateAnchor,jumpRoute} from './catalog-core.mjs';
-import {makePage,createBookmarks,placeBookmarks,showCharacter,labels} from './book-render.mjs?v=physical-2';
-import {createLeaf} from './page-turn.mjs';
+import {catalog} from './characters.js?v=album-1';
+import {bookLayout,coverLayout,closedCameraFor,cameraFor,stackDepth,clamp} from './book-layout.mjs?v=album-1';
+import {buildVolume,readingStep,readingAnchor,locateAnchor,jumpRoute} from './catalog-core.mjs?v=album-1';
+import {makePage,createBookmarks,placeBookmarks,showCharacter,labels} from './book-render.mjs?v=album-1';
+import {createLeaf} from './page-turn.mjs?v=album-1';
 
 const $=s=>document.querySelector(s);
 const viewport=$('#viewport'),book=$('#book'),camera=$('#camera'),dialog=$('#character-dialog');
@@ -11,7 +11,7 @@ const storageKey='ne.book.reading.v1';
 let layout=bookLayout(viewport.clientWidth,viewport.clientHeight),volume=buildVolume(catalog.characters,layout.capacity);
 let state={position:0,side:'left',overview:false,phase:'loading'},bookmarks=[],pose={x:0,y:0,scale:1};
 let busy=false,activeCancel=null,transaction=null,generation=0,preferredId=null,lastSavedHeight=layout.height;
-try {const anchor=JSON.parse(localStorage.getItem(storageKey));if(anchor)Object.assign(state,locateAnchor(volume,anchor));}catch{}
+// Every visit opens at the all-category title. Rotation/reflow still uses content IDs.
 
 function setPose(p) {pose=p;camera.style.transform=`translate3d(${p.x}px,${p.y}px,0) scale(${p.scale})`;}
 const mix=(a,b,t)=>Object.fromEntries(Object.keys(a).map(k=>[k,a[k]+(b[k]-a[k])*t]));
@@ -31,7 +31,7 @@ function animate(duration,draw) {
 }
 function applyGeometry(geometry=layout) {
   for(const [key,value] of Object.entries({'book-w':geometry.bookWidth,'page-w':geometry.pageWidth,'page-h':geometry.pageHeight,
-    'pad-x':layout.paddingX,'pad-top':layout.paddingTop,'ribbon-w':geometry.ribbonWidth,'ribbon-h':geometry.ribbonHeight,'ribbon-font':14*geometry.ribbonWidth/layout.ribbonWidth,'card-w':layout.cardWidth,'perspective':geometry.pageWidth*5}))book.style.setProperty(`--${key}`,`${value}px`);
+    'pad-x':layout.paddingX,'pad-top':layout.paddingTop,'footer':layout.footer,'ribbon-w':geometry.ribbonWidth,'ribbon-h':geometry.ribbonHeight,'ribbon-font':14*geometry.ribbonWidth/layout.ribbonWidth,'card-w':layout.cardWidth,'perspective':geometry.pageWidth*5}))book.style.setProperty(`--${key}`,`${value}px`);
   book.style.setProperty('--columns',layout.columns);
   $('.contact-shadow').style.left='0px';$('.contact-shadow').style.width=`${geometry.bookWidth}px`;
   viewport.dataset.mode=layout.single?'single':'spread';
@@ -71,7 +71,7 @@ function startTurn(target,grip=.8) {
   const front=direction>0?before[1]:after[1],back=direction>0?after[0]:before[0];
   const crossing=bookmarks.filter(b=>b.page>Math.min(from,to)&&b.page<=Math.max(from,to));
   slots[0].replaceChildren(direction>0?before[0]:after[0]);slots[1].replaceChildren(direction>0?after[1]:before[1]);
-  const leaf=createLeaf({host:book,width:layout.pageWidth,front,back,attachments:crossing,direction,grip,
+  const leaf=createLeaf({host:book,width:layout.pageWidth,front,back,attachments:crossing,restingAttachments:bookmarks.filter(b=>!crossing.includes(b)),direction,grip,targetCategory:volume.pages[to].category,
     packet:Math.abs(to-from)/2,quality:layout.single?14:Math.min(32,Math.max(18,Math.ceil(layout.pageWidth/48)))});
   const startPose={...pose},endPose=cameraFor(layout,target.side,state.overview);
   transaction={target,leaf,from,startPose,endPose};book.dataset.turning=String(direction);setBusy(true);
@@ -112,7 +112,7 @@ async function overview(value=!state.overview,side=state.side) {
 async function chooseCategory(category,home=false) {
   if(busy||state.phase!=='ready')return;
   const mark=volume.bookmarks.find(b=>b.category===category);if(!mark)return;
-  let target=mark.page;if(category==='all'&&!home)target=2;
+  const target=mark.page;
   setBusy(true);const token=generation,route=jumpRoute(state.position,target);
   for(const position of route) {
     if(token!==generation)return;
@@ -191,7 +191,7 @@ function resize() {
   // Address-bar changes adjust paper/camera dimensions without repagination.
   if(w===old.width&&Math.abs(h-lastSavedHeight)<80) {
     layout.capacity=volume.capacity;
-    const rows=Math.ceil(layout.capacity/layout.columns),contentHeight=layout.pageHeight-layout.paddingTop-46;
+    const rows=Math.ceil(layout.capacity/layout.columns),contentHeight=layout.pageHeight-layout.paddingTop-layout.footer;
     layout.cardWidth=Math.min(172,(layout.pageWidth-layout.paddingX*2-(layout.columns-1)*12)/layout.columns,
       ((contentHeight-36-(rows-1)*12)/rows-26)*2/3);
   }else lastSavedHeight=h;
