@@ -18,8 +18,8 @@ try {
  for(let i=1;i<=8;i++)await touch('touchMove',345-i*30,510);
  assert.equal(await page.locator('.turn-layer').count(),0,'first portrait step must only pan');
  await touch('touchEnd');await ready();assert.deepEqual(await state(),{position:0,side:'right',overview:'false'});
- const endRibbon=await page.locator('.bookmark[data-category="all"]').boundingBox();assert.ok(Math.abs(endRibbon.x-startRibbon.x+390)<1);
- results.push('CDP touch: left→right pans the same book and bookmarks by exactly one page');
+ const endRibbon=await page.locator('.bookmark[data-category="all"]').boundingBox();assert.ok(Math.abs(endRibbon.x-startRibbon.x)<1);
+ results.push('CDP touch: left→right pans the book while all portrait bookmarks remain fixed');
  await touch('touchStart',345,510);for(let i=1;i<=5;i++)await touch('touchMove',345-i*28,500);
  assert.equal(await page.locator('.turn-layer').count(),1);await page.screenshot({path:'artifacts/chromium/mobile-leaf-mid.png'});
  for(let i=6;i<=9;i++)await touch('touchMove',345-i*28,500);await touch('touchEnd');await ready();

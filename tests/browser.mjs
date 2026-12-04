@@ -30,9 +30,9 @@ async function inspect(p) {
       const image=rect(card.querySelector('.portrait-frame'));if(Math.abs(image.width/image.height-2/3)>.002)violations.push(['ratio',image]);}
     const ribbons=[...document.querySelectorAll('#bookmarks .bookmark')].map(e=>({side:e.dataset.side,...rect(e)}));
     const hinge=rect(book).x+rect(book).width/2;
-    for(const r of ribbons)if(r.x<hinge+5&&r.right>hinge-5)violations.push(['gutter',r,hinge]);
+    for(const r of ribbons)if(v.dataset.bookmarkDock!=='true'&&r.x<hinge+5&&r.right>hinge-5)violations.push(['gutter',r,hinge]);
     for(let i=0;i<ribbons.length;i++)for(let j=i+1;j<ribbons.length;j++)if(ribbons[i].side===ribbons[j].side&&Math.min(ribbons[i].right,ribbons[j].right)-Math.max(ribbons[i].x,ribbons[j].x)>2)violations.push(['overlap',i,j]);
-    return {mode:v.dataset.mode,position:Number(v.dataset.position),side:v.dataset.side,overview:v.dataset.overview,
+    return {mode:v.dataset.mode,docked:v.dataset.bookmarkDock==='true',position:Number(v.dataset.position),side:v.dataset.side,overview:v.dataset.overview,
       pages:slots.map(rect),violations,scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],view:[innerWidth,innerHeight],
       cards:cards.length,depths:[Number(book.dataset.leftDepth),Number(book.dataset.rightDepth)],ribbons:ribbons.length};
   });
@@ -88,7 +88,7 @@ try {
     const visible=a.pages[a.mode==='single'?(a.side==='right'?1:0):0];
     assert.ok(Math.abs(visible.x)<1,`${w}×${h}: left gap ${JSON.stringify(a)}`);
     assert.ok(Math.abs(visible.y)<1,`${w}×${h}: top gap`);
-    assert.ok(h-visible.bottom>=40&&h-visible.bottom<=60,`${w}×${h}: bottom bookmark margin`);
+    assert.ok(a.docked?Math.abs(h-visible.bottom-116)<1:h-visible.bottom>=40&&h-visible.bottom<=60,`${w}×${h}: bottom bookmark margin`);
     const right=a.mode==='single'?visible:a.pages[1];assert.ok(Math.abs(right.right-w)<1,`${w}×${h}: right gap`);
     assert.equal(a.ribbons,8);assert.ok(a.cards>0&&a.cards<=24);
     if(['320x568','390x844','844x390','1280x720','2560x1440','3440x1440','5120x1440'].includes(`${w}x${h}`))await shot(matrix.p,`${w}x${h}-cards`);
