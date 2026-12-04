@@ -63,6 +63,14 @@ button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:poin
 .bookmark[aria-current=true] span:before{background:#d7d6d2}
 .bookmark[aria-current=true]:before{border-color:#bdbdb760}
 .bookmark:hover{translate:0 -3px}.bookmark:focus-visible{outline:2px solid #ddd;outline-offset:-4px}
+/* Portrait-only, one-tap access. The original eight ribbons move out of the camera. */
+#viewport{padding-bottom:env(safe-area-inset-bottom,0px)}
+#bookmarks.bookmark-dock{inset:auto 10px calc(8px + env(safe-area-inset-bottom,0px));height:96px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;z-index:20;transform-style:flat}
+#bookmarks.bookmark-dock .bookmark{--ribbon-cut:0%;position:relative;top:auto;left:auto!important;width:100%;height:96px;margin:0;padding:16px 0 10px;rotate:0deg!important;transform:none!important;transform-origin:50% 0}
+#bookmarks.bookmark-dock .bookmark span{font-size:12px;line-height:1.1}
+#bookmarks.bookmark-dock .bookmark:hover{translate:0 0}
+#bookmarks.bookmark-dock .bookmark-tip{display:none}
+#bookmarks.bookmark-dock .bookmark:after{inset:0;background:linear-gradient(#0005,transparent 14%)}
 #front-cover{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;transform:rotateY(-180deg) translateZ(4px);z-index:6;pointer-events:none}
 .cover-outside,.cover-inside{position:absolute;inset:-6px -3px -8px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:3px double #9b9e9a;border-radius:7px;box-shadow:0 3px 9px #0007}
 .cover-outside{background:#1d1e1d url('./cover.webp') center/contain no-repeat}

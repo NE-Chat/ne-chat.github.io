@@ -15,9 +15,9 @@ try {
   const from=width-15,y=height*.7,to=from-(width===390?width:width/2)*.46;
   await page.mouse.move(from,y);await page.mouse.down();await page.mouse.move(to,y-20,{steps:12});
   assert.equal(await page.locator('.turn-layer').count(),1);
-  const ribbon=page.locator('.turn-ribbon .bookmark[data-category="daily"]');assert.equal(await ribbon.count(),1);
+  const ribbon=page.locator(`${width===390?'.bookmark-dock':'.turn-ribbon'} .bookmark[data-category="daily"]`);assert.equal(await ribbon.count(),1);
   const receding=await page.locator('.bookmark[data-category="all"]').evaluate(e=>parseFloat(getComputedStyle(e).getPropertyValue('--ribbon-cut')));
-  assert.ok(receding>0&&receding<72,'the previous bookmark recedes continuously during the turn');
+  assert.ok(width===390?receding===0:receding>0&&receding<72,'portrait ribbons stay exposed; physical ribbons recede during the turn');
   const bounds=await ribbon.boundingBox();assert.ok(bounds.y>=-1&&bounds.y+bounds.height<=height+1,`bottom ribbon leaves screen at ${width}: ${JSON.stringify(bounds)}`);
   const strips=await page.locator('.turn-strip').evaluateAll(nodes=>nodes.map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height];}));
   assert.ok(strips.flat().every(Number.isFinite));assert.ok(strips.every(r=>r[2]<width&&r[3]<height*2));

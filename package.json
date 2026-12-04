@@ -10,7 +10,10 @@
     "test:deploy": "node tests/deploy.mjs",
     "test:turn": "node tests/turn-visual.mjs",
     "test:album": "node tests/album.mjs",
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "test:portrait": "node tests/portrait-bookmarks.mjs"
   },
-  "devDependencies": {"playwright": "1.62.1"}
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
 }

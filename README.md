@@ -1,5 +1,7 @@
 # NE · 도감
 
+세로 한 면 화면에서는 책갈피 8개가 하단 한 줄에 고정되며 한 번 눌러 바로 이동합니다. 이름은 세로쓰기로 표시하고, 가로 화면에서는 기존 종이에 붙은 책갈피로 돌아갑니다.
+
 회색 나무 책상 위의 흑백 마도서. HTML 콘텐츠를 한 권의 연속된 책에 배치하는 GitHub Pages 정적 사이트입니다. 프런트엔드 런타임 라이브러리나 별도 서버가 필요하지 않습니다.
 
 ## 사용법
@@ -72,6 +74,7 @@ npm run test:browser
 npm run test:touch
 npm run test:turn
 npm run test:album
+npm run test:portrait
 npm run test:deploy
 ```
 
