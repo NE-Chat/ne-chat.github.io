@@ -1,14 +1,15 @@
-import {catalog} from './characters.js?v=album-1';
-import {bookLayout,coverLayout,closedCameraFor,cameraFor,stackDepth,clamp} from './book-layout.mjs?v=album-1';
-import {buildVolume,readingStep,readingAnchor,locateAnchor,jumpRoute} from './catalog-core.mjs?v=album-1';
-import {makePage,createBookmarks,placeBookmarks,showCharacter,labels} from './book-render.mjs?v=album-1';
-import {createLeaf} from './page-turn.mjs?v=album-1';
+import {catalog} from './characters.js?v=portrait-1';
+import {bookLayout,coverLayout,closedCameraFor,cameraFor,stackDepth,clamp} from './book-layout.mjs?v=portrait-1';
+import {buildVolume,readingStep,readingAnchor,locateAnchor,jumpRoute} from './catalog-core.mjs?v=portrait-1';
+import {makePage,createBookmarks,placeBookmarks,showCharacter,labels} from './book-render.mjs?v=portrait-1';
+import {createLeaf} from './page-turn.mjs?v=portrait-1';
 
 const $=s=>document.querySelector(s);
 const viewport=$('#viewport'),book=$('#book'),camera=$('#camera'),dialog=$('#character-dialog');
 const slots=[$('#left-page'),$('#right-page')],reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const storageKey='ne.book.reading.v1';
-let layout=bookLayout(viewport.clientWidth,viewport.clientHeight),volume=buildVolume(catalog.characters,layout.capacity);
+const safeBottom=()=>parseFloat(getComputedStyle(viewport).paddingBottom)||0;
+let layout=bookLayout(viewport.clientWidth,viewport.clientHeight,safeBottom()),volume=buildVolume(catalog.characters,layout.capacity);
 let state={position:0,side:'left',overview:false,phase:'loading'},bookmarks=[],pose={x:0,y:0,scale:1};
 let busy=false,activeCancel=null,transaction=null,generation=0,preferredId=null,lastSavedHeight=layout.height;
 // Every visit opens at the all-category title. Rotation/reflow still uses content IDs.
@@ -44,6 +45,11 @@ function setStacks(position) {
 }
 function pageAt(index) {return makePage(volume.pages[index],index,catalog.worlds);}
 function syncAccessibility() {
+  // Reuse the same eight controls; portrait access is independent of the camera.
+  const docked=layout.portraitBookmarks&&state.phase==='ready',nav=$('#bookmarks'),parent=docked?viewport:book;
+  if(nav.parentNode!==parent)parent.append(nav);
+  nav.classList.toggle('bookmark-dock',docked);
+  viewport.dataset.bookmarkDock=String(docked);
   slots.forEach((slot,i)=>{slot.inert=state.phase!=='ready'||busy||state.overview||(layout.single&&i!==(state.side==='right'?1:0));});
   for(const b of bookmarks) b.node.disabled=busy||state.phase!=='ready';
   viewport.dataset.position=String(state.position);viewport.dataset.side=state.side;
@@ -69,9 +75,10 @@ function startTurn(target,grip=.8) {
   const from=state.position,to=target.position,direction=Math.sign(to-from);
   const before=slots.map(slot=>slot.firstElementChild),after=[pageAt(to),pageAt(to+1)];
   const front=direction>0?before[1]:after[1],back=direction>0?after[0]:before[0];
-  const crossing=bookmarks.filter(b=>b.page>Math.min(from,to)&&b.page<=Math.max(from,to));
+  const physical=layout.portraitBookmarks?[]:bookmarks;
+  const crossing=physical.filter(b=>b.page>Math.min(from,to)&&b.page<=Math.max(from,to));
   slots[0].replaceChildren(direction>0?before[0]:after[0]);slots[1].replaceChildren(direction>0?after[1]:before[1]);
-  const leaf=createLeaf({host:book,width:layout.pageWidth,front,back,attachments:crossing,restingAttachments:bookmarks.filter(b=>!crossing.includes(b)),direction,grip,targetCategory:volume.pages[to].category,
+  const leaf=createLeaf({host:book,width:layout.pageWidth,front,back,attachments:crossing,restingAttachments:physical.filter(b=>!crossing.includes(b)),direction,grip,targetCategory:volume.pages[to].category,
     packet:Math.abs(to-from)/2,quality:layout.single?14:Math.min(32,Math.max(18,Math.ceil(layout.pageWidth/48)))});
   const startPose={...pose},endPose=cameraFor(layout,target.side,state.overview);
   transaction={target,leaf,from,startPose,endPose};book.dataset.turning=String(direction);setBusy(true);
@@ -187,7 +194,7 @@ function resize() {
   const w=viewport.clientWidth,h=viewport.clientHeight;
   if(Math.abs(w-layout.width)<1&&Math.abs(h-layout.height)<1)return;
   const anchor=readingAnchor(volume,state.position,state.side,preferredId),old=layout;
-  resetTransient();layout=bookLayout(w,h);
+  resetTransient();layout=bookLayout(w,h,safeBottom());
   // Address-bar changes adjust paper/camera dimensions without repagination.
   if(w===old.width&&Math.abs(h-lastSavedHeight)<80) {
     layout.capacity=volume.capacity;
@@ -197,7 +204,11 @@ function resize() {
   }else lastSavedHeight=h;
   if(layout.capacity!==volume.capacity) {
     volume=buildVolume(catalog.characters,layout.capacity);Object.assign(state,locateAnchor(volume,anchor));
-    bookmarks=createBookmarks($('#bookmarks'),volume.bookmarks,chooseCategory);
+    bookmarks=volume.bookmarks.map(mark=>{
+      const existing=bookmarks.find(b=>b.category===mark.category);
+      existing.node.dataset.owner=String(mark.page);
+      return {...existing,...mark};
+    });
   }
   applyGeometry();render();setPose(cameraFor(layout,state.side,state.overview));
   if(state.phase==='closed') {

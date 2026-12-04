@@ -1,14 +1,15 @@
 // CSS-pixel geometry for a single physical book, independent of camera pose.
 export const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
-export function bookLayout(width, height) {
+export function bookLayout(width, height, safeBottom=0) {
   const single = width < 700 || (height > width * 1.08 && width < 1100);
+  const portraitBookmarks = single && height > width;
   const pageWidth = single ? width : width / 2;
   const ribbonWidth = clamp(pageWidth * .77 / 8 - 4, 25, 32);
   const ribbonHeight = ribbonWidth * 3.8;
-  const top = 0,bottom = Math.round(ribbonHeight * .28 + 18);
+  const top = 0,bottom = portraitBookmarks ? 116+safeBottom : Math.round(ribbonHeight * .28 + 18);
   const pageHeight = Math.max(150, height - bottom);
   const paddingX = clamp(pageWidth * .065, 20, 92);
-  const paddingTop = clamp(pageHeight * .08, 32, 70),footer=Math.ceil(ribbonHeight*.72+10);
+  const paddingTop = clamp(pageHeight * .08, 32, 70),footer=portraitBookmarks?28:Math.ceil(ribbonHeight*.72+10);
   const contentWidth = pageWidth - paddingX * 2;
   const contentHeight = pageHeight - paddingTop - footer;
   // Capacity depends on readable minimum dimensions, never on item count.
@@ -19,7 +20,7 @@ export function bookLayout(width, height) {
   const cardWidth = Math.max(36, Math.min(172,
     (contentWidth - (columns - 1) * 12) / columns,
     ((contentHeight - 36 - (gridRows - 1) * 12) / gridRows - 26) * 2 / 3));
-  return {width,height,single,pageWidth,pageHeight,bookWidth:pageWidth*2,top,bottom,
+  return {width,height,single,portraitBookmarks,pageWidth,pageHeight,bookWidth:pageWidth*2,top,bottom,
     ribbonWidth,ribbonHeight,paddingX,paddingTop,footer,columns,capacity,cardWidth};
 }
 export function cameraFor(m, side='left', overview=false) {
