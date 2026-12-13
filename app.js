@@ -148,6 +148,8 @@ function openingGeometry(compact,progress) {
   return {...layout,pageWidth,pageHeight,bookWidth:pageWidth*2,ribbonWidth,ribbonHeight:ribbonWidth*3.8};
 }
 function setBindingOpen(open,geometry) {
+  // Swap the stacking order exactly when the board is edge-on.
+  book.toggleAttribute('data-inside',open>=.5);
   $('#front-cover').style.transform=`rotateY(${-180*open}deg) translateZ(4px)`;
   $('#left-body').style.transform=`rotateY(${180*(1-open)}deg)`;
   for(const b of bookmarks) {
