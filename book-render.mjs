@@ -6,14 +6,21 @@ export function safeURL(value) {if(!value)return '';try{const u=new URL(value,lo
 export function makePage(page,index,worlds) {
   const sheet=node('section',`paper-page ${index%2?'right':'left'}`);
   sheet.dataset.page=String(index);sheet.dataset.category=page.category;sheet.dataset.kind=page.type;sheet.setAttribute('aria-label',`${index+1}페이지`);
-  const content=node('div','page-content');sheet.append(node('div','page-frame'),content);
+  const content=node('div','page-content'),frame=node('div','page-frame');
+  frame.setAttribute('aria-hidden','true');
+  frame.append(node('i','shimmer'),node('i','shimmer'),node('i','comet'));
+  sheet.append(frame,content);
   if(page.type==='front'||page.type==='world') {
-    const sigil=node('img','category-sigil');sigil.src=`./sigil-${page.category}.png`;sigil.alt='';sigil.setAttribute('aria-hidden','true');sheet.prepend(sigil);
+    const sigil=node('img','category-sigil');sigil.src=`./sigil-${page.category}.png`;sigil.alt='';sigil.setAttribute('aria-hidden','true');content.append(sigil);
   }
-  if(page.type==='front')content.classList.add('front-page'),content.append(node('h1','monogram','NE'),node('div','title-rule'),node('p','book-subtitle','도감'));
+  if(page.type==='front') {
+    content.classList.add('front-page');
+    content.append(node('div','moon-key'),node('h1','monogram','NE'),node('p','book-subtitle','도감'));
+  }
   if(page.type==='world') {
     content.classList.add('world-page');
-    content.append(node('p','world-heading','세계관'),node('h1','world-name',labels[page.category]),node('div','title-rule'));
+    content.prepend(node('p','world-heading','세계관'));
+    content.append(node('h1','world-name',labels[page.category]),node('div','title-rule'));
     if(worlds?.[page.category]) {
       const copy=node('p','world-copy',worlds[page.category]);
       // The book owns horizontal/pinch gestures; this region owns touch scrolling.
@@ -35,14 +42,15 @@ export function makePage(page,index,worlds) {
       }else frame.append(node('span','portrait-empty','◇'));
       card.append(frame,node('span','character-name',character.name||''));grid.append(card);
     }
-    content.append(grid);
+    if(page.items.length)content.append(grid);
+    else content.append(node('p','empty-album','아직 등록된 캐릭터가 없어요'));
   }
   if(!['front','title'].includes(page.type))sheet.append(node('span','page-number',String(index+1).padStart(2,'0')));
   const tools=node('div','page-tools');
-  const home=node('button','','NE');home.dataset.action='home';home.setAttribute('aria-label','도감 첫 장');
-  const overview=node('button','','◇');overview.dataset.action='overview';overview.setAttribute('aria-label','책 전체 보기');overview.title='책 전체 보기 · 상단 더블탭';
+  const home=node('button','','NE');home.dataset.action='home';home.title='도감 첫 장';home.setAttribute('aria-label','도감 첫 장');
+  const overview=node('button','','책 전체 보기');overview.dataset.action='overview';overview.setAttribute('aria-label','책 전체 보기');overview.title='책 전체 보기 · 상단 더블탭';
   // These are printed page controls, not duplicate category navigation.
-  const close=node('button','','닫기');close.dataset.action='close';close.setAttribute('aria-label','책 닫기');
+  const close=node('button','','닫기');close.title='책 닫기';close.dataset.action='close';close.setAttribute('aria-label','책 닫기');
   tools.append(home,close,overview);sheet.append(tools);return sheet;
 }
 

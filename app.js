@@ -1,8 +1,8 @@
-import {catalog} from './characters.js?v=portrait-1';
-import {bookLayout,coverLayout,closedCameraFor,cameraFor,stackDepth,clamp} from './book-layout.mjs?v=portrait-1';
-import {buildVolume,readingStep,readingAnchor,locateAnchor,jumpRoute} from './catalog-core.mjs?v=portrait-1';
-import {makePage,createBookmarks,placeBookmarks,showCharacter,labels} from './book-render.mjs?v=portrait-1';
-import {createLeaf} from './page-turn.mjs?v=portrait-1';
+import {catalog} from './characters.js?v=moon-1';
+import {bookLayout,pageMetrics,coverLayout,closedCameraFor,cameraFor,stackDepth,clamp} from './book-layout.mjs?v=moon-1';
+import {buildVolume,readingStep,readingAnchor,locateAnchor,jumpRoute} from './catalog-core.mjs?v=moon-1';
+import {makePage,createBookmarks,placeBookmarks,showCharacter,labels} from './book-render.mjs?v=moon-1';
+import {createLeaf} from './page-turn.mjs?v=moon-1';
 
 const $=s=>document.querySelector(s);
 const viewport=$('#viewport'),book=$('#book'),camera=$('#camera'),dialog=$('#character-dialog');
@@ -31,8 +31,11 @@ function animate(duration,draw) {
   });
 }
 function applyGeometry(geometry=layout) {
+  // Keep the same records on the opening leaf as it grows from the cover size.
+  const page=geometry===layout?layout:pageMetrics(geometry,layout);
   for(const [key,value] of Object.entries({'book-w':geometry.bookWidth,'page-w':geometry.pageWidth,'page-h':geometry.pageHeight,
-    'pad-x':layout.paddingX,'pad-top':layout.paddingTop,'footer':layout.footer,'ribbon-w':geometry.ribbonWidth,'ribbon-h':geometry.ribbonHeight,'ribbon-font':14*geometry.ribbonWidth/layout.ribbonWidth,'card-w':layout.cardWidth,'perspective':geometry.pageWidth*5}))book.style.setProperty(`--${key}`,`${value}px`);
+    'pad-x':page.paddingX,'pad-top':page.paddingTop,'footer':page.footer,'ribbon-w':geometry.ribbonWidth,'ribbon-h':geometry.ribbonHeight,'ribbon-font':14*geometry.ribbonWidth/layout.ribbonWidth,'card-w':page.cardWidth,
+    'album-gap':page.gap,'heading-h':page.heading,'caption-h':page.caption,'perspective':geometry.pageWidth*5}))book.style.setProperty(`--${key}`,`${value}px`);
   book.style.setProperty('--columns',layout.columns);
   $('.contact-shadow').style.left='0px';$('.contact-shadow').style.width=`${geometry.bookWidth}px`;
   viewport.dataset.mode=layout.single?'single':'spread';
@@ -47,7 +50,11 @@ function pageAt(index) {return makePage(volume.pages[index],index,catalog.worlds
 function syncAccessibility() {
   // Reuse the same eight controls; portrait access is independent of the camera.
   const docked=layout.portraitBookmarks&&state.phase==='ready',nav=$('#bookmarks'),parent=docked?viewport:book;
-  if(nav.parentNode!==parent)parent.append(nav);
+  if(nav.parentNode!==parent) {
+    // A multi-leaf jump may return several ribbons to the binding together.
+    if(docked)nav.replaceChildren(...bookmarks.map(b=>b.node));
+    parent.append(nav);
+  }
   nav.classList.toggle('bookmark-dock',docked);
   viewport.dataset.bookmarkDock=String(docked);
   slots.forEach((slot,i)=>{slot.inert=state.phase!=='ready'||busy||state.overview||(layout.single&&i!==(state.side==='right'?1:0));});
@@ -194,14 +201,11 @@ function resize() {
   const w=viewport.clientWidth,h=viewport.clientHeight;
   if(Math.abs(w-layout.width)<1&&Math.abs(h-layout.height)<1)return;
   const anchor=readingAnchor(volume,state.position,state.side,preferredId),old=layout;
-  resetTransient();layout=bookLayout(w,h,safeBottom());
-  // Address-bar changes adjust paper/camera dimensions without repagination.
-  if(w===old.width&&Math.abs(h-lastSavedHeight)<80) {
-    layout.capacity=volume.capacity;
-    const rows=Math.ceil(layout.capacity/layout.columns),contentHeight=layout.pageHeight-layout.paddingTop-layout.footer;
-    layout.cardWidth=Math.min(172,(layout.pageWidth-layout.paddingX*2-(layout.columns-1)*12)/layout.columns,
-      ((contentHeight-36-(rows-1)*12)/rows-26)*2/3);
-  }else lastSavedHeight=h;
+  resetTransient();
+  // Keep the same slots during mobile address bar transitions.
+  const keepSlots=w===old.width&&Math.abs(h-lastSavedHeight)<80&&(h>w)===old.portraitBookmarks;
+  layout=bookLayout(w,h,safeBottom(),keepSlots?old:null);
+  if(!keepSlots)lastSavedHeight=h;
   if(layout.capacity!==volume.capacity) {
     volume=buildVolume(catalog.characters,layout.capacity);Object.assign(state,locateAnchor(volume,anchor));
     bookmarks=volume.bookmarks.map(mark=>{
@@ -334,5 +338,5 @@ bookmarks=createBookmarks($('#bookmarks'),volume.bookmarks,chooseCategory);apply
   book.style.transform='translateY(-38px) rotateX(10deg)';
 }
 // Decode the existing cover before starting; failure still leaves a usable book.
-const cover=new Image();cover.src='./cover.webp';
+const cover=new Image();cover.src='./moon-key.svg';
 Promise.race([cover.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,1800))]).then(()=>{if(state.phase==='loading')enter();});
