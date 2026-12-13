@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="240" height="240" viewBox="0 0 240 240">
+  <!-- A nine-slice foil stamp. Only the straight strokes stretch. -->
+  <defs>
+    <g id="corner">
+      <path d="M6 66V33Q5 42 18 36Q35 30 40 14Q43 5 33 6H66" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M6 66V56Q6 42 20 35Q34 29 40 16Q45 6 56 6H66" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M18 3Q19 17 32 18Q19 20 18 33Q16 20 3 18Q16 16 18 3M35 28Q36 34 42 35Q36 36 35 42Q34 36 28 35Q34 34 35 28"/>
+      <circle cx="46" cy="46" r="1.6"/>
+    </g>
+    <linearGradient id="foil" x1="0" y1="0" x2="1" y2=".82">
+      <stop stop-color="#ffefd1"/><stop offset=".32" stop-color="#ecbbfe"/><stop offset=".57" stop-color="#c3adff"/><stop offset=".84" stop-color="#ffdcad"/><stop offset="1" stop-color="#fff3d6"/>
+    </linearGradient>
+  </defs>
+  <g color="#ffe6c3" fill="currentColor"><use xlink:href="#corner"/><use xlink:href="#corner" transform="translate(240 240) rotate(180)"/></g>
+  <g color="#d6baff" fill="currentColor"><use xlink:href="#corner" transform="translate(240 0) rotate(90)"/><use xlink:href="#corner" transform="translate(0 240) rotate(-90)"/></g>
+  <path d="M65 6H175M65 234H175M6 65V175M234 65V175" stroke="url(#foil)" stroke-width="1.4"/>
+</svg>

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-162 -12 1200 1476" fill="#fff1db">
+  <title>달빛을 감은 날개 달린 열쇠</title>
+  <defs>
+    <linearGradient id="moon" x1="0" y1="0" x2=".7" y2="1">
+      <stop stop-color="#fff7e6"/><stop offset=".46" stop-color="#ffedd4"/><stop offset="1" stop-color="#fff1df"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1=".12" x2=".9" y2=".82">
+      <stop stop-color="#dfb1f6"/><stop offset=".55" stop-color="#ae7cc5"/><stop offset="1" stop-color="#80579f"/>
+    </linearGradient>
+    <linearGradient id="tip" x1="0" y1="0" x2="1" y2=".8">
+      <stop stop-color="#a398ff"/><stop offset=".46" stop-color="#dc93fb"/><stop offset="1" stop-color="#f6b8d5"/>
+    </linearGradient>
+    <linearGradient id="thread" x1="0" y1="0" x2=".88" y2="1">
+      <stop stop-color="#b39cfb"/><stop offset=".49" stop-color="#ef9eec"/><stop offset="1" stop-color="#ad86ff"/>
+    </linearGradient>
+    <linearGradient id="gem" x1="0" y1=".12" x2=".85" y2=".84">
+      <stop stop-color="#f1bcff"/><stop offset=".5" stop-color="#a092ff"/><stop offset="1" stop-color="#7469f6"/>
+    </linearGradient>
+    <path id="glint" d="M0 -42C4 -8 6 -5 34 0C6 4 4 8 0 42C-4 8 -6 4 -34 0C-6 -5 -4 -8 0 -42Z"/>
+    <g id="pendant">
+      <circle r="2.2"/><circle cy="15" r="2.3"/><circle cy="30" r="2.4"/><circle cy="45" r="2.6"/>
+      <path fill-rule="evenodd" d="M0 53L17 84L0 115L-17 84ZM0 62L-11.5 84L0 106L11.5 84Z"/>
+    </g>
+  </defs>
+
+  <!-- The two long arcs leave the dark paper visible inside the moon. -->
+  <path fill="url(#moon)" d="M686 49C283 -59 -124 259 -124 717C-124 1103 164 1416 529 1416C732 1416 906 1315 1002 1145C820 1365 485 1375 278 1196C122 1061 44 888 44 693C44 342 315 5 686 49Z"/>
+  <g fill="url(#thread)">
+    <path d="M230 476C108 565 40 674 251 707C93 659 127 596 230 476Z"/>
+    <path d="M538 728C805 776 1156 904 812 1111C1113 901 800 790 538 728Z"/>
+    <path d="M368 324Q412 288 447 264Q414 293 387 321Z"/>
+    <path d="M543 213C639 161 741 128 859 120L853 127C751 131 646 165 543 213Z"/>
+  </g>
+  <path fill="#e3adff" d="M463 241Q479 230 493 228Q480 233 463 241Z"/>
+  <g fill="#ffeedd">
+    <use xlink:href="#glint" transform="translate(455 248) scale(.62)"/>
+    <use xlink:href="#glint" transform="translate(207 643) scale(.56)"/>
+    <use xlink:href="#glint" transform="translate(787 807) scale(.47)"/>
+    <use xlink:href="#glint" transform="translate(915 957) scale(.4)"/>
+    <use xlink:href="#glint" transform="translate(736 1162) scale(.5)"/>
+    <use xlink:href="#glint" transform="translate(879 1247) scale(.26)"/>
+    <use xlink:href="#glint" transform="translate(273 296) scale(.28)"/>
+    <use xlink:href="#glint" transform="translate(137 803) scale(.32)"/>
+    <use xlink:href="#pendant" transform="translate(788 145)"/>
+    <use xlink:href="#pendant" transform="translate(198 704) scale(.92)"/>
+    <use xlink:href="#pendant" transform="translate(718 784) scale(.91)"/>
+    <circle cx="696" cy="120" r="2"/><circle cx="664" cy="130" r="3.5"/>
+    <circle cx="600" cy="159" r="6"/><circle cx="388" cy="280" r="2"/>
+    <circle cx="417" cy="260" r="2.6"/><circle cx="251" cy="700" r="1.8"/>
+    <circle cx="350" cy="717" r="3.4"/><circle cx="914" cy="923" r="2.6"/>
+    <circle cx="862" cy="1052" r="2.8"/><circle cx="697" cy="1180" r="3"/>
+    <circle cx="631" cy="1207" r="5.2"/><circle cx="578" cy="1226" r="2.4"/>
+  </g>
+  <g fill="#f099ce">
+    <use xlink:href="#glint" transform="translate(526 206) scale(.8)"/>
+    <use xlink:href="#glint" transform="translate(272 691) scale(.78)"/>
+    <use xlink:href="#glint" transform="translate(858 990) scale(.86)"/>
+    <use xlink:href="#glint" transform="translate(530 1238) scale(.66)"/>
+  </g>
+  <g fill="#ab9aff">
+    <use xlink:href="#glint" transform="translate(860 124) scale(1.68)"/>
+    <use xlink:href="#glint" transform="translate(799 1127) scale(1.6)"/>
+    <use xlink:href="#glint" transform="translate(122 515) scale(.26)"/>
+  </g>
+  <g fill="#e5c3f4">
+    <circle cx="630" cy="146" r="3"/><circle cx="571" cy="176" r="2.4"/>
+    <circle cx="489" cy="230" r="2.2"/><circle cx="229" cy="675" r="2.7"/>
+    <circle cx="310" cy="713" r="2.6"/><circle cx="328" cy="716" r="1.8"/>
+    <circle cx="879" cy="875" r="2.4"/><circle cx="893" cy="889" r="1.7"/>
+    <circle cx="941" cy="991" r="2.2"/><circle cx="829" cy="1080" r="2.5"/>
+    <circle cx="663" cy="1195" r="1.5"/><circle cx="605" cy="1217" r="2.4"/>
+  </g>
+
+  <!-- Scalloped membranes and the thin leading edges of the wings. -->
+  <g stroke="#100e19" stroke-width="5" stroke-linejoin="round">
+    <path fill="url(#wing)" d="M46 490Q183 300 365 342C301 405 253 462 222 565Q223 366 46 490ZM227 554Q321 384 387 353Q367 410 370 546C323 479 263 488 227 554ZM367 581Q360 499 395 432Q446 486 551 529Q476 491 472 562Q445 506 409 521Q380 530 367 581Z"/>
+    <path fill="url(#wing)" d="M629 551Q739 557 780 532Q780 601 724 662C735 604 704 578 655 602Q687 550 629 551ZM728 664Q793 574 824 482Q862 559 850 699C828 600 777 609 728 664ZM851 716Q886 583 854 459Q981 556 1006 724Q947 563 851 716Z"/>
+    <path fill="url(#tip)" d="M43 495C136 359 325 261 462 331C381 332 374 452 543 511C405 486 348 375 417 328C310 300 137 360 43 495ZM611 525C764 565 880 469 789 402C925 416 1004 590 1008 728C975 553 910 460 829 429C867 517 729 566 611 525Z"/>
+  </g>
+  <path fill="url(#tip)" d="M570 339C547 294 575 241 625 222C584 266 600 312 644 311C606 315 592 321 570 339ZM688 325C733 334 755 296 740 252C775 299 756 355 714 378Z"/>
+
+  <!-- Back of the coiling ribbon passes behind the stem. -->
+  <path fill="url(#thread)" d="M365 792C354 724 449 682 514 679C444 699 367 736 365 792ZM568 679C628 658 647 604 622 589Q635 643 568 679ZM577 959C580 1034 443 1022 436 1102C427 1027 552 1024 577 959Z"/>
+  <g transform="translate(541 619) rotate(21)" stroke="#100e19" stroke-linejoin="round" stroke-width="6">
+    <path fill="url(#moon)" d="M-17 456H-110Q-119 456 -119 466V505C-82 486 -65 513 -72 534Q-84 560 -119 547V622H-78C-91 584 -49 577 -42 603Q-40 612 -44 622H-17V554C-49 567 -65 544 -57 525Q-48 506 -17 513Z"/>
+    <path fill="url(#moon)" d="M-19 -5H19V618Q19 640 0 640Q-19 640 -19 620Z"/>
+    <path d="M-35 394C-52 362 53 361 35 394Q29 400 20 393Q0 387 -20 393Q-30 401 -35 394Z"/>
+    <path d="M-29 409C-45 381 45 381 29 409Q25 414 19 410Q0 403 -19 410Q-26 414 -29 409Z"/>
+  </g>
+  <g transform="translate(608 449) rotate(21)" stroke="#100e19" stroke-width="5" stroke-linejoin="round">
+    <path fill="url(#moon)" fill-rule="evenodd" d="M-9 -192Q28 -120 148 -46L177 -32Q108 -18 55 76Q27 118 26 150C39 102 110 105 85 151Q75 164 60 159C73 149 59 133 47 147Q37 158 35 177H-35Q-35 153 -52 144C-69 137 -76 157 -63 161C-83 170 -105 152 -97 132C-85 100 -38 111 -27 149Q-49 52 -172 7Q-68 -63 -9 -192ZM-4 -142C-34 -78 -66 -44 -117 -1C-56 21 -30 53 -2 110Q34 22 119 -32Q38 -77 -4 -142Z"/>
+    <path fill="#100e19" stroke="none" d="M-127 -21Q-59 -71 -16 -156Q-73 -67 -127 -21ZM10 -146Q44 -91 123 -45Q55 -89 10 -146ZM7 118Q24 46 104 -12Q43 40 7 118ZM-121 12Q-62 28 -24 104Q-67 40 -121 12Z"/>
+    <path fill="url(#gem)" stroke="none" d="M0 -118C7 -24 10 -20 92 -25C10 -1 6 11 0 91C-10 10 -15 -3 -88 -5C-19 -26 -8 -31 0 -118Z"/>
+    <path d="M-37 175C-50 148 47 145 37 175Q35 182 24 177Q0 170 -24 177Q-34 181 -37 175Z"/>
+    <path d="M-25 189C-42 165 45 166 24 189Q0 183 -25 189Z"/>
+  </g>
+  <use xlink:href="#glint" transform="translate(459 398) scale(.78)"/>
+  <use xlink:href="#glint" transform="translate(763 474) scale(.87)"/>
+  <path fill="url(#thread)" d="M369 765C351 848 622 874 568 994C598 907 335 866 369 765ZM436 1093C444 1203 648 1186 702 1081C658 1194 412 1218 436 1093Z"/>
+  <path fill="url(#tip)" d="M668 1091Q663 1062 747 1045Q730 1081 729 1099Q726 1121 707 1123C711 1095 695 1082 668 1091Z"/>
+  <path d="M744 1031Q761 990 786 1005Q765 1003 744 1031ZM755 1038Q781 1000 804 1020Q786 1011 755 1038Z"/>
+</svg>
