@@ -24,7 +24,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--rose);outline-offse
 }
 #camera{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .book{position:relative;width:var(--book-w);height:var(--page-h);transform-style:preserve-3d;perspective:var(--perspective);perspective-origin:50% 45%}
+/* Group both sides once the hinge passes 90°. WebKit otherwise paints the inside
+   cover over the left page. The turning leaf keeps its own 3D context. */
 #viewport[data-phase=ready] .book{perspective:none}
+.book[data-inside]{transform-style:flat}
+.book[data-inside] .book-half{z-index:1}
 #viewport[data-phase=loading] #camera{visibility:hidden}
 .contact-shadow{position:absolute;inset:5% 0 -14px;background:#080517aa;box-shadow:0 12px 30px 12px #07030eb5;border-radius:15px;transform:translateZ(-25px);pointer-events:none}
 .book-half{position:absolute;top:0;width:var(--page-w);height:100%;transform-style:preserve-3d}
@@ -49,7 +53,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--rose);outline-offse
 
 /* The foil corners keep their shape while the lines between them lengthen. */
 .page-slot{position:absolute;inset:0;z-index:1}
-.paper-page,.cover-outside,.cover-inside,#character-dialog {
+.paper-page,.cover-inside,#character-dialog {
   background:
     url('./stardust.svg') 42% 30%/clamp(320px,34vw,620px) auto,
     radial-gradient(ellipse at 24% 12%,#492d5952,transparent 48%),
@@ -302,7 +306,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--rose);outline-offse
   background:url('./keyhole.svg') center/contain no-repeat;
 }
 .cover-inside{transform:rotateY(180deg)}
-#viewport[data-phase=ready] #front-cover{z-index:0}
+.book[data-inside] #front-cover{z-index:0}
 #skip{
   position:absolute;top:16px;right:20px;padding:10px 16px;border-radius:30px;
   color:var(--cream);border:1px solid #f5d3f09c;background:#25173ec4;font-size:13px;
