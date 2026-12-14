@@ -3,10 +3,10 @@ import {bookLayout,pageMetrics,coverLayout,closedCameraFor,cameraFor,stackDepth,
 import {buildVolume,readingStep,readingAnchor,locateAnchor,jumpRoute} from './catalog-core.mjs?v=moon-1';
 import {makePage,createBookmarks,placeBookmarks,showCharacter,labels} from './book-render.mjs?v=luna-1';
 import {createLeaf} from './page-turn.mjs?v=moon-1';
-import {setupAudio} from './book-audio.mjs?v=nocturne-1';
+import {setupAudio} from './book-audio.mjs?v=dream-2';
 
 const $=s=>document.querySelector(s);
-const cue=setupAudio();
+const {cue,prepareCover}=setupAudio();
 const viewport=$('#viewport'),book=$('#book'),camera=$('#camera'),dialog=$('#character-dialog');
 const slots=[$('#left-page'),$('#right-page')],reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const storageKey='ne.book.reading.v1';
@@ -22,13 +22,20 @@ const ease=t=>t*t*(3-2*t);
 function closedCamera() {
   return closedCameraFor(coverLayout(layout));
 }
-function animate(duration,draw) {
+function animate(duration,draw,maxStep=duration) {
   return new Promise(resolve=>{
-    let frame=0,start=null,done=false;
+    let frame=0,last=null,elapsed=0,done=false;
     const finish=ok=>{if(done)return;done=true;cancelAnimationFrame(frame);if(activeCancel===cancel)activeCancel=null;resolve(ok);};
     const cancel=()=>finish(false);activeCancel=cancel;
     if(reduced.matches||duration===0){draw(1);finish(true);return;}
-    const tick=now=>{if(start===null)start=now;const t=clamp((now-start)/duration,0,1);draw(ease(t));if(t===1)finish(true);else frame=requestAnimationFrame(tick);};
+    const tick=now=>{
+      // A long frame must not jump straight past the clasp or hinge.
+      elapsed+=clamp(now-(last??now),0,maxStep);
+      last=now;
+      const t=Math.min(1,elapsed/duration);
+      draw(ease(t));
+      if(t===1)finish(true);else frame=requestAnimationFrame(tick);
+    };
     frame=requestAnimationFrame(tick);
   });
 }
@@ -182,21 +189,29 @@ function finishEntry() {
   render();setPose(cameraFor(layout,state.side));setBusy(false);
   if(!document.activeElement?.closest('#sound'))viewport.focus({preventScroll:true});
 }
+let claspSounded=false;
 async function enter() {
+  claspSounded=false;
+  if(!reduced.matches)prepareCover();
   $('#skip').textContent='건너뛰기';
   state.phase='opening';viewport.dataset.phase='opening';setBusy(true);
   const compact=coverLayout(layout),fit=cameraFor(compact,'left',true),closed=closedCamera();
   const reading=cameraFor(layout,state.side),token=generation;
-  let landed=false,opened=false;
+  let landed=false,spread=false;
   const ok=await animate(3400,t=>{
-    const fall=ease(clamp(t/.23,0,1)),open=ease(clamp((t-.24)/.43,0,1)),zoom=ease(clamp((t-.71)/.29,0,1));
-    if(!landed&&fall>.94&&!reduced.matches){landed=true;cue('land');}
-    if(!opened&&open>.015){opened=true;cue('open');}
+    // Leave a beat between landing and lifting the board for the sliding clasp.
+    const fall=ease(clamp(t/.18,0,1)),open=ease(clamp((t-.28)/.4,0,1)),zoom=ease(clamp((t-.71)/.29,0,1));
+    if(reduced.matches)claspSounded=cue('open',{compact:true});
+    else {
+      if(!landed&&fall>.95){landed=true;cue('land');}
+      if(!claspSounded&&t>=.205&&open<.2)claspSounded=cue('open');
+      if(!spread&&open>.98){spread=true;cue('spread');}
+    }
     const geometry=openingGeometry(compact,zoom);applyGeometry(geometry);setBindingOpen(open,geometry);
     const openingPose=mix(closed,fit,open);setPose(mix(openingPose,reading,zoom));
     book.style.transform=`translateY(${-38*(1-fall)}px) rotateX(${10*(1-fall)}deg)`;
     $('.contact-shadow').style.opacity=String(.25+.75*fall);$('.contact-shadow').style.filter=`blur(${14*(1-fall)}px)`;
-  });
+  },220);
   if(ok&&token===generation)finishEntry();
 }
 async function closeBook() {
@@ -204,16 +219,21 @@ async function closeBook() {
   state.phase='closing';viewport.dataset.phase='closing';setBusy(true);
   const from={...pose},compact=coverLayout(layout),fit=cameraFor(compact,'left',true),closed=closedCamera();
   const token=generation;
-  let shut=false;
+  let swinging=false,shut=false;
   const ok=await animate(1700,t=>{
-    const zoom=ease(clamp(t/.5,0,1)),close=ease(clamp((t-.52)/.48,0,1));
-    if(!shut&&close>.96){shut=true;cue('shut');}
+    const zoom=ease(clamp(t/.5,0,1)),close=ease(clamp((t-.51)/.39,0,1));
+    if(!swinging&&close>0&&close<.9){swinging=true;cue('close');}
+    if(!shut&&close>.98){shut=true;cue('shut');}
     const geometry=openingGeometry(compact,1-zoom);applyGeometry(geometry);setBindingOpen(1-close,geometry);
     setPose(mix(mix(from,fit,zoom),closed,close));
-  });
+  },220);
   if(ok&&token===generation){state.phase='closed';state.overview=false;viewport.dataset.phase='closed';$('#skip').textContent='펼치기';setBusy(false);}
 }
-$('#skip').addEventListener('click',()=>{if(state.phase==='closed')enter();else{cue('tick');generation++;finishEntry();}});
+$('#skip').addEventListener('click',()=>{
+  if(state.phase==='closed'){enter();return;}
+  if(!claspSounded&&state.phase!=='closing')cue('open',{compact:true});
+  generation++;finishEntry();
+});
 
 function resize() {
   if(document.activeElement?.matches('input:not([type=range]),textarea,[contenteditable=true]'))return;

@@ -1,6 +1,6 @@
-import {createFoley} from './book-foley.mjs?v=nocturne-1';
+import {createFoley} from './book-foley.mjs?v=dream-2';
 
-const track=new URL('./petal-nocturne.mp3',import.meta.url);
+const track=new URL('./petal-nocturne.mp3?v=dream-2',import.meta.url);
 const storageKey='ne.book.sound.v1';
 
 function loadLevels() {
@@ -26,7 +26,7 @@ export function setupAudio() {
   function notice(message) {
     info.hidden=false;info.textContent=message;
   }
-  function initialize() {
+  function initialize(coverOnly=false) {
     if(AudioEngine) {
       try {
         context=new AudioEngine();
@@ -37,6 +37,7 @@ export function setupAudio() {
         return;
       }catch{context?.close().catch(()=>{});context=null;}
     }
+    if(coverOnly)return;
     // Some embedded browsers expose HTML media playback only.
     document.querySelector('#effects-level').closest('label').hidden=true;
     media=new Audio(track.href);media.loop=true;
@@ -59,6 +60,10 @@ export function setupAudio() {
   }
 
   function mix() {
+    if(!started) {
+      if(context&&(away||document.hidden))effects.gain.setTargetAtTime(0,context.currentTime,.012);
+      return;
+    }
     const on=audible(),bgm=on?levels.music/100:0,fx=on?levels.effects/100:0;
     if(!context&&!media) {
       if(!bgm&&!fx)return;
@@ -96,8 +101,19 @@ export function setupAudio() {
   window.addEventListener('pagehide',()=>{away=true;mix();});
   window.addEventListener('pageshow',()=>{away=false;mix();});
 
+  // Only the opening animation may sound before interaction, and only when
+  // the browser starts the context itself. Never queue it for a later tap.
+  function prepareCover() {
+    if(started||context||!AudioEngine||document.hidden||levels.muted||!levels.effects)return;
+    if(navigator.getAutoplayPolicy?.('audiocontext')==='disallowed')return;
+    initialize(true);
+    if(context)effects.gain.value=levels.effects/100;
+  }
   function cue(name,options) {
-    if(play&&audible()&&levels.effects)play(name,options);
+    if(!play||!levels.effects||levels.muted||document.hidden||away)return false;
+    if(!started&&context.state!=='running')return false;
+    play(name,options);
+    return true;
   }
   function reflect() {
     root.classList.toggle('silent',levels.muted||!levels.music&&!levels.effects);
@@ -139,5 +155,5 @@ export function setupAudio() {
     }
   });
   reflect();root.hidden=false;
-  return cue;
+  return {cue,prepareCover};
 }
