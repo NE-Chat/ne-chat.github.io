@@ -3,8 +3,10 @@ import {bookLayout,pageMetrics,coverLayout,closedCameraFor,cameraFor,stackDepth,
 import {buildVolume,readingStep,readingAnchor,locateAnchor,jumpRoute} from './catalog-core.mjs?v=moon-1';
 import {makePage,createBookmarks,placeBookmarks,showCharacter,labels} from './book-render.mjs?v=luna-1';
 import {createLeaf} from './page-turn.mjs?v=moon-1';
+import {setupAudio} from './book-audio.mjs?v=nocturne-1';
 
 const $=s=>document.querySelector(s);
+const cue=setupAudio();
 const viewport=$('#viewport'),book=$('#book'),camera=$('#camera'),dialog=$('#character-dialog');
 const slots=[$('#left-page'),$('#right-page')],reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const storageKey='ne.book.reading.v1';
@@ -33,6 +35,10 @@ function animate(duration,draw) {
 function applyGeometry(geometry=layout) {
   // Keep the same records on the opening leaf as it grows from the cover size.
   const page=geometry===layout?layout:pageMetrics(geometry,layout);
+  if(geometry===layout) {
+    const top=layout.pageHeight<=420?0:clamp(Math.min(layout.pageWidth,layout.pageHeight)*.034,6,42)-4;
+    $('#sound').style.setProperty('--sound-top',top+'px');
+  }
   for(const [key,value] of Object.entries({'book-w':geometry.bookWidth,'page-w':geometry.pageWidth,'page-h':geometry.pageHeight,
     'pad-x':page.paddingX,'pad-top':page.paddingTop,'footer':page.footer,'ribbon-w':geometry.ribbonWidth,'ribbon-h':geometry.ribbonHeight,'ribbon-font':14*geometry.ribbonWidth/layout.ribbonWidth,'card-w':page.cardWidth,
     'album-gap':page.gap,'heading-h':page.heading,'caption-h':page.caption,'perspective':geometry.pageWidth*5}))book.style.setProperty(`--${key}`,`${value}px`);
@@ -95,9 +101,11 @@ function updateTurn(value) {
   const t=transaction;if(!t)return;
   t.leaf.update(value);setPose(mix(t.startPose,t.endPose,value));setStacks(t.from+(t.target.position-t.from)*value);
 }
-async function settleTurn(commit,duration=700) {
+async function settleTurn(commit,duration=700,rapid=false) {
   const t=transaction;if(!t)return false;
   const from=t.leaf.progress,to=commit?1:0,token=generation;
+  // Reduced-motion category jumps can settle several leaves on the same tick.
+  if(!reduced.matches||!rapid)cue('turn',{commit,direction:Math.sign(t.target.position-t.from),duration:reduced.matches?300:duration});
   const ok=await animate(duration,p=>updateTurn(from+(to-from)*p));
   if(!ok||token!==generation)return false;
   t.leaf.dispose();transaction=null;book.removeAttribute('data-turning');
@@ -110,6 +118,7 @@ async function move(direction) {
   if(target.position<0||target.position>=volume.pages.length)return;
   setBusy(true);
   if(target.position===state.position) {
+    cue('pan',{direction});
     const before={...pose},after=cameraFor(layout,target.side),token=generation;
     const ok=await animate(440,p=>setPose(mix(before,after,p)));
     if(ok&&token===generation){state.side=target.side;preferredId=null;save();}
@@ -118,6 +127,7 @@ async function move(direction) {
 }
 async function overview(value=!state.overview,side=state.side) {
   if(busy||state.phase!=='ready'||dialog.open)return;
+  if(value!==state.overview)cue(value?'zoomOut':'zoomIn');
   setBusy(true);const from={...pose},to=cameraFor(layout,side,value),token=generation;
   const ok=await animate(500,p=>setPose(mix(from,to,p)));
   if(ok&&token===generation){state.overview=value;state.side=side;save();}
@@ -126,12 +136,13 @@ async function overview(value=!state.overview,side=state.side) {
 async function chooseCategory(category,home=false) {
   if(busy||state.phase!=='ready')return;
   const mark=volume.bookmarks.find(b=>b.category===category);if(!mark)return;
+  cue('bookmark',{category});
   const target=mark.page;
   setBusy(true);const token=generation,route=jumpRoute(state.position,target);
   for(const position of route) {
     if(token!==generation)return;
     startTurn({position,side:'left'});
-    const ok=await settleTurn(true,route.length>1?240:800);if(!ok)return;
+    const ok=await settleTurn(true,route.length>1?240:800,route.length>1);if(!ok)return;
   }
   if(token!==generation)return;
   const from={...pose},to=cameraFor(layout,'left',false);
@@ -168,15 +179,19 @@ function finishEntry() {
   $('#left-body').style.transform='none';book.style.transform='none';
   for(const b of bookmarks)b.node.style.transform='none';
   $('.contact-shadow').style.opacity='1';$('.contact-shadow').style.filter='none';
-  render();setPose(cameraFor(layout,state.side));setBusy(false);viewport.focus({preventScroll:true});
+  render();setPose(cameraFor(layout,state.side));setBusy(false);
+  if(!document.activeElement?.closest('#sound'))viewport.focus({preventScroll:true});
 }
 async function enter() {
   $('#skip').textContent='건너뛰기';
   state.phase='opening';viewport.dataset.phase='opening';setBusy(true);
   const compact=coverLayout(layout),fit=cameraFor(compact,'left',true),closed=closedCamera();
   const reading=cameraFor(layout,state.side),token=generation;
+  let landed=false,opened=false;
   const ok=await animate(3400,t=>{
     const fall=ease(clamp(t/.23,0,1)),open=ease(clamp((t-.24)/.43,0,1)),zoom=ease(clamp((t-.71)/.29,0,1));
+    if(!landed&&fall>.94&&!reduced.matches){landed=true;cue('land');}
+    if(!opened&&open>.015){opened=true;cue('open');}
     const geometry=openingGeometry(compact,zoom);applyGeometry(geometry);setBindingOpen(open,geometry);
     const openingPose=mix(closed,fit,open);setPose(mix(openingPose,reading,zoom));
     book.style.transform=`translateY(${-38*(1-fall)}px) rotateX(${10*(1-fall)}deg)`;
@@ -189,17 +204,19 @@ async function closeBook() {
   state.phase='closing';viewport.dataset.phase='closing';setBusy(true);
   const from={...pose},compact=coverLayout(layout),fit=cameraFor(compact,'left',true),closed=closedCamera();
   const token=generation;
+  let shut=false;
   const ok=await animate(1700,t=>{
     const zoom=ease(clamp(t/.5,0,1)),close=ease(clamp((t-.52)/.48,0,1));
+    if(!shut&&close>.96){shut=true;cue('shut');}
     const geometry=openingGeometry(compact,1-zoom);applyGeometry(geometry);setBindingOpen(1-close,geometry);
     setPose(mix(mix(from,fit,zoom),closed,close));
   });
   if(ok&&token===generation){state.phase='closed';state.overview=false;viewport.dataset.phase='closed';$('#skip').textContent='펼치기';setBusy(false);}
 }
-$('#skip').addEventListener('click',()=>{if(state.phase==='closed')enter();else{generation++;finishEntry();}});
+$('#skip').addEventListener('click',()=>{if(state.phase==='closed')enter();else{cue('tick');generation++;finishEntry();}});
 
 function resize() {
-  if(document.activeElement?.matches('input,textarea,[contenteditable=true]'))return;
+  if(document.activeElement?.matches('input:not([type=range]),textarea,[contenteditable=true]'))return;
   const w=viewport.clientWidth,h=viewport.clientHeight;
   if(Math.abs(w-layout.width)<1&&Math.abs(h-layout.height)<1)return;
   const anchor=readingAnchor(volume,state.position,state.side,preferredId),old=layout;
@@ -282,6 +299,7 @@ async function release(event,cancel=false) {
   const commit=!cancel&&((gesture.progress||0)>.36||(fresh&&-gesture.velocity*gesture.direction>.45&&(gesture.progress||0)>.07));
   if(transaction)await settleTurn(commit,clamp(600*(commit?1-gesture.progress:gesture.progress),180,600));
   else {
+    if(commit)cue('pan',{direction:gesture.direction});
     const from={...pose},to=cameraFor(layout,commit?gesture.target.side:state.side),token=generation;
     const ok=await animate(300,p=>setPose(mix(from,to,p)));
     if(ok&&token===generation&&commit){state.side=gesture.target.side;preferredId=null;save();}
@@ -309,7 +327,7 @@ viewport.addEventListener('click',event=>{
   const card=event.target.closest('.character-card');
   if(card&&page) {
     const character=volume.pages[Number(page.dataset.page)].items[Number(card.dataset.item)];
-    state.side=Number(page.dataset.page)%2?'right':'left';preferredId=character.id;save();showCharacter(character,dialog);return;
+    state.side=Number(page.dataset.page)%2?'right':'left';preferredId=character.id;save();showCharacter(character,dialog);cue('cardOpen');return;
   }
   if(event.target.closest(interactive))return;
   if(event.clientY<layout.top+layout.paddingTop) {
@@ -321,7 +339,7 @@ viewport.addEventListener('click',event=>{
     &&!event.target.closest('h1,h2,.monogram,.character-name'))move(Number(page.dataset.page)%2?1:-1);
 },true);
 document.addEventListener('keydown',event=>{
-  if(dialog.open||event.target.closest('input,textarea,select,[contenteditable=true]'))return;
+  if(event.defaultPrevented||dialog.open||!$('#sound-panel').hidden||event.target.closest('input,textarea,select,[contenteditable=true]'))return;
   if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();move(event.key==='ArrowRight'?1:-1);}
   if(event.key==='Escape'&&state.overview)overview(false);
   if(event.key.toLowerCase()==='o'&&!event.ctrlKey&&!event.metaKey)overview();
@@ -329,7 +347,7 @@ document.addEventListener('keydown',event=>{
 });
 $('#close-character').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();});
-dialog.addEventListener('close',()=>{save();});
+dialog.addEventListener('close',()=>{cue('cardClose');save();});
 reduced.addEventListener('change',()=>{if(reduced.matches){if(state.phase!=='ready')finishEntry();else resetTransient();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pointers.clear();drag=null;pinch=null;if(state.phase==='closed')return;if(state.phase!=='ready')finishEntry();else resetTransient();}});
 bookmarks=createBookmarks($('#bookmarks'),volume.bookmarks,chooseCategory);applyGeometry();render();
