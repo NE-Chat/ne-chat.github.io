@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 90" fill="#fff0d8">
  <defs>
-   <linearGradient id="wing"><stop stop-color="#9285fc"/><stop offset="1" stop-color="#ed9bf0"/></linearGradient>
+   <linearGradient id="wing"><stop stop-color="#ff74b3"/><stop offset="1" stop-color="#ffc4e6"/></linearGradient>
    <g id="side" fill="url(#wing)">
      <path d="M125 58Q103 31 78 35Q94 44 95 61Q102 51 113 64Q117 57 125 58M91 60Q91 45 78 39Q73 53 53 64Q78 52 82 70Q84 59 91 60"/>
      <path d="M123 51C82 2 48 62 11 23C50 68 82 6 123 51Z"/>
@@ -10,6 +10,6 @@
  </defs>
  <use xlink:href="#side"/><use xlink:href="#side" transform="translate(320) scale(-1 1)"/>
  <path d="M136 19A31 31 0 1 0 184 19A25 25 0 1 1 136 19"/>
- <path fill="#d2abff" d="M160 2Q162 24 178 26Q162 28 160 50Q158 28 142 26Q158 24 160 2"/>
+ <path fill="#ff90c0" d="M160 2Q162 24 178 26Q162 28 160 50Q158 28 142 26Q158 24 160 2"/>
  <path d="M160 68l5 10-5 10-5-10Z"/>
 </svg>

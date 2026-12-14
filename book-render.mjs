@@ -15,7 +15,7 @@ export function makePage(page,index,worlds) {
   }
   if(page.type==='front') {
     content.classList.add('front-page');
-    content.append(node('h1','monogram','NE'),node('p','book-subtitle','도감'));
+    content.append(node('div','moon-key'),node('h1','monogram','NE'),node('p','book-subtitle','도감'));
   }
   if(page.type==='world') {
     content.classList.add('world-page');

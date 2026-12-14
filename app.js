@@ -1,7 +1,7 @@
 import {catalog} from './characters.js?v=moon-1';
 import {bookLayout,pageMetrics,coverLayout,closedCameraFor,cameraFor,stackDepth,clamp} from './book-layout.mjs?v=moon-1';
 import {buildVolume,readingStep,readingAnchor,locateAnchor,jumpRoute} from './catalog-core.mjs?v=moon-1';
-import {makePage,createBookmarks,placeBookmarks,showCharacter,labels} from './book-render.mjs?v=rose-1';
+import {makePage,createBookmarks,placeBookmarks,showCharacter,labels} from './book-render.mjs?v=luna-1';
 import {createLeaf} from './page-turn.mjs?v=moon-1';
 
 const $=s=>document.querySelector(s);
@@ -175,8 +175,8 @@ async function enter() {
   state.phase='opening';viewport.dataset.phase='opening';setBusy(true);
   const compact=coverLayout(layout),fit=cameraFor(compact,'left',true),closed=closedCamera();
   const reading=cameraFor(layout,state.side),token=generation;
-  const ok=await animate(3550,t=>{
-    const fall=ease(clamp(t/.20,0,1)),open=ease(clamp((t-.29)/.40,0,1)),zoom=ease(clamp((t-.71)/.29,0,1));
+  const ok=await animate(3400,t=>{
+    const fall=ease(clamp(t/.23,0,1)),open=ease(clamp((t-.24)/.43,0,1)),zoom=ease(clamp((t-.71)/.29,0,1));
     const geometry=openingGeometry(compact,zoom);applyGeometry(geometry);setBindingOpen(open,geometry);
     const openingPose=mix(closed,fit,open);setPose(mix(openingPose,reading,zoom));
     book.style.transform=`translateY(${-38*(1-fall)}px) rotateX(${10*(1-fall)}deg)`;
@@ -340,5 +340,5 @@ bookmarks=createBookmarks($('#bookmarks'),volume.bookmarks,chooseCategory);apply
   book.style.transform='translateY(-38px) rotateX(10deg)';
 }
 // Decode the existing cover before starting; failure still leaves a usable book.
-const cover=new Image();cover.src='./moon-key.svg?v=rose-1';
+const cover=new Image();cover.src='./luna-cover.svg?v=petal-1';
 Promise.race([cover.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,1800))]).then(()=>{if(state.phase==='loading')enter();});
