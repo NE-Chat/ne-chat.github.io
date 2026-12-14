@@ -10,7 +10,7 @@ async function copy(dir,relative='') {
     if(excluded.has(entry.name)||entry.name.startsWith('.')&&entry.name!=='.nojekyll')continue;
     const rel=path.join(relative,entry.name),src=path.join(source,rel),dest=path.join(output,rel);
     if(entry.isDirectory()){await mkdir(dest,{recursive:true});await copy(src,rel);}
-    else if(/\.(html|css|js|mjs|svg|webp|png|jpe?g|gif|avif|woff2?|json)$/i.test(entry.name)&&!entry.name.startsWith('package')||entry.name==='.nojekyll') {
+    else if(/\.(html|css|js|mjs|svg|webp|png|jpe?g|gif|avif|woff2?|json|mp3)$/i.test(entry.name)&&!entry.name.startsWith('package')||entry.name==='.nojekyll') {
       await copyFile(src,dest);count++;
     }
   }
@@ -18,7 +18,7 @@ async function copy(dir,relative='') {
 await copy(source);
 for(const name of (await readdir(output)).filter(n=>/\.(html|css|m?js)$/.test(n))) {
   const text=await readFile(path.join(output,name),'utf8');
-  const refs=[...text.matchAll(/(?:src=|href=|from\s*|url\()\s*['"](\.\/[^'"`?]+)(?:\?[^'"`]*)?['"]/g)];
+  const refs=[...text.matchAll(/(?:src=|href=|from\s*|url\(|new URL\()\s*['"](\.\/[^'"`?]+)(?:\?[^'"`]*)?['"]/g)];
   for(const [,ref] of refs)await stat(path.join(output,ref));
 }
 console.log(`Static build verified: ${count} files in dist/ (relative URLs, no server dependency).`);
