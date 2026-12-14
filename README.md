@@ -51,7 +51,7 @@
 | `page-turn.mjs` | 앞/뒤 면을 가진 연결된 종이 조각, 곡률, 그림자, 책갈피 부착 |
 | `characters.js` | 캐릭터 원본 데이터 및 카테고리별 세계관 설명 |
 
-표지와 첫 장에는 `moon-key.svg`, 사진첩에는 `crescent.svg`를 사용합니다. `star-frame.svg`의 모서리는 비율을 유지한 채 가장자리 선만 늘어납니다. `night-sky.svg`, `stardust.svg`, `twinkle.svg`, `keyhole.svg`가 궤적과 별빛, 열쇠 구멍 장식을 담당합니다. 동작 줄이기 설정에서는 열쇠의 움직임, 별똥별과 반짝임도 정지합니다.
+표지에는 초승달과 하트 열쇠를 그린 `moon-key.svg`를 사용합니다. 작은 19+ 표시는 표지 장식입니다. 첫 장의 NE 글자는 `ne-tail.svg`, 사진첩의 리본은 `bow.svg`입니다. `star-frame.svg`의 모서리는 비율을 유지한 채 가장자리 선만 늘어납니다. `night-sky.svg`, `stardust.svg`, `twinkle.svg`, `keyhole.svg`가 궤적과 별빛, 열쇠 구멍 장식을 담당합니다. 동작 줄이기 설정에서는 로고의 움직임, 별똥별과 반짝임도 정지합니다.
 
 `wood.webp`, `paper.webp`와 카테고리 문양을 그대로 사용하며, 예전 표지인 `cover.webp`를 포함해 기존 에셋을 보존합니다.
 
