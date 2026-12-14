@@ -43,24 +43,74 @@ export function createFoley(context,output) {
     tone(time,f*3.03,volume*.23,tail*.42,pan);
     tone(time+.083,f*.998,volume*.38,tail*1.12,-pan);
   }
-  return function play(cue,{direction=1,duration=800,commit=true,category}={}) {
+  // The little brass clasp has two pieces. Each impact excites the same
+  // inharmonic modes, with a shorter ring once the cover clamps it down.
+  function metal(t,pitch,level,damped=false) {
+    const pan=.19,ring=damped ? .48:1;
+    air(t,4700,1320,.32*level,.078,.001,pan);
+    air(t+.003,1140,510,.25*level,.094,.002,pan);
+    for(const [f,v,d] of [[541,.096,.137],[1392,.067,.257],[2478,.057,.55],[4011,.042,.32],[6013,.023,.27]]) {
+      tone(t,f*pitch,v*level,d*ring,pan,f*pitch,.0012);
+    }
+  }
+  function clasp(t,lock) {
+    // A short sliding bolt with two stops. The final click seats lower.
+    metal(t,lock?1.09:.84,.58,true);
+    air(t+.012,lock?2800:970,lock?650:3400,.105,.17,.062,.22,.12);
+    metal(t+.057,.72,.31,true);
+    metal(t+.087,1.21,.22,true);
+    const catchAt=t+(lock ? .121:.15);
+    metal(catchAt,lock ? .78:1,1,lock);
+    tone(catchAt,lock?320:441,.117,.15,.14,lock?191:280,.002);
+    metal(catchAt+.032,lock ? .98:1.19,.32,true);
+    // A faint, high glint as the pin springs free.
+    tone(catchAt+.017,lock?2650:3133,.025,lock ? .39:.67,.09);
+    if(!lock) {
+      tone(catchAt+.012,hz(85),.033,.95,.15);
+      tone(catchAt+.077,hz(92),.018,.74,-.16);
+    }
+  }
+  function swing(t,opening,compact=false) {
+    const d=compact ? .24:opening ? .72:.5,side=opening ? .28:-.28;
+    // Leather flexes near the hinge, then the flyleaf brushes the board.
+    air(t,295,650,.21,d,d*.24,side,-side);
+    air(t+d*.12,560,215,.17,d*.82,d*.39,side,-side);
+    air(t+d*.2,2090,820,.052,d*.76,d*.27,side,-side);
+    air(t+d*.41,865,270,.12,d*.66,d*.22,0,-side);
+    for(const k of [.06,.12,.19,.29,.43]) {
+      const pitch=opening?260+k*345:430-k*330;
+      air(t+d*k,pitch*1.5,pitch,.12,.09,.013,side*.5);
+      tone(t+d*k,pitch,.024,.076,side*.4,pitch*.88,.005);
+    }
+  }
+  function board(t,level,pitch,pan) {
+    tone(t,pitch,.26*level,.57,pan,57,.004);
+    tone(t+.003,pitch*1.81,.11*level,.3,pan,112,.003);
+    tone(t+.036,98,.095*level,.43,pan,69,.011);
+    air(t,741,196,.44*level,.31,.008,pan);
+    air(t+.013,2180,615,.21*level,.17,.007,pan);
+    air(t+.041,1370,460,.13*level,.2,.012,pan);
+  }
+  return function play(cue,{direction=1,duration=800,commit=true,category,compact=false}={}) {
     const t=context.currentTime+.006;
     switch(cue) {
       case 'land':
-      case 'shut': {
-        const pitch=cue==='land'?99:138;
-        tone(t,pitch,.19,.39,0,54);
-        tone(t,pitch*1.84,.06,.24,.04,96);
-        air(t,840,180,.36,.26,.009);
-        air(t+.026,1700,560,.14,.24,.016,-.14);
+        board(t,.74,102,0);
         break;
-      }
       case 'open':
-        air(t,270,880,.15,.58,.14,.25,-.25);
-        air(t+.12,1600,420,.072,.46,.094);
-        bell(t+.04,66,.072,-.19,1.2);
-        bell(t+.168,73,.058,.1,1.12);
-        bell(t+.29,80,.037,.3,1.3);
+        clasp(t,false);
+        swing(t+.18,true,compact);
+        if(compact)board(t+.365,.42,142,-.19);
+        break;
+      case 'spread':
+        board(t,.56,127,-.23);
+        break;
+      case 'close':
+        swing(t,false);
+        break;
+      case 'shut':
+        board(t,1,152,.17);
+        clasp(t+.118,true);
         break;
       case 'turn': {
         // Two sides of a leaf rubbing, then the much shorter edge contact.
