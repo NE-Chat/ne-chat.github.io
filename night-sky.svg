@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 700 760" fill="#fff1d9">
   <defs>
     <linearGradient id="trail" x1="0" x2="1" y1="0" y2=".35">
-      <stop stop-color="#9f7bfa" stop-opacity="0"/><stop offset=".32" stop-color="#efb4ff"/><stop offset=".7" stop-color="#be87ff"/><stop offset="1" stop-color="#f39aeb" stop-opacity="0"/>
+      <stop stop-color="#ff6caa" stop-opacity="0"/><stop offset=".32" stop-color="#ffbdd8"/><stop offset=".7" stop-color="#ff88bb"/><stop offset="1" stop-color="#ff9dc8" stop-opacity="0"/>
     </linearGradient>
     <path id="star" d="M0-20C2-4 4-2 17 0C4 2 2 4 0 20C-2 4-4 2-17 0C-4-2-2-4 0-20"/>
     <g id="charm">
@@ -12,13 +12,13 @@
   </defs>
   <path d="M25 325C117 115 526 17 637 145C528 20 120 118 25 325M170 640C496 657 732 443 618 342C739 449 496 667 170 640" fill="url(#trail)" opacity=".72"/>
   <path d="M69 531C20 407 269 130 620 148M169 656Q530 701 658 416" fill="none" stroke="url(#trail)" stroke-dasharray=".3 9" stroke-linecap="round" stroke-width="2" opacity=".58"/>
-  <use xlink:href="#star" x="150" y="183" fill="#e696e8"/><use xlink:href="#star" transform="translate(123 167) scale(.43)"/>
+  <use xlink:href="#star" x="150" y="183" fill="#ff95ba"/><use xlink:href="#star" transform="translate(123 167) scale(.43)"/>
   <use xlink:href="#star" transform="translate(508 97) scale(.58)" fill="#ff9dcc"/>
-  <use xlink:href="#star" transform="translate(586 112) scale(1.15)" fill="#ab94ff"/>
-  <use xlink:href="#star" transform="translate(114 555) scale(.78)" fill="#a492ff"/>
+  <use xlink:href="#star" transform="translate(586 112) scale(1.15)" fill="#ff86bf"/>
+  <use xlink:href="#star" transform="translate(114 555) scale(.78)" fill="#ff8cc3"/>
   <use xlink:href="#star" transform="translate(562 548) scale(.85)" fill="#ff9eca"/>
   <use xlink:href="#star" transform="translate(584 557) scale(.45)"/>
-  <use xlink:href="#star" transform="translate(236 642) scale(.53)" fill="#f6afe8"/>
+  <use xlink:href="#star" transform="translate(236 642) scale(.53)" fill="#ffbbd8"/>
   <use xlink:href="#charm" x="556" y="111"/><use xlink:href="#charm" x="107" y="222"/>
   <use xlink:href="#charm" x="500" y="589"/>
 </svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1340" fill="#fff2ee">
+  <title>달빛 나비</title>
+  <defs>
+    <path id="star" d="M0-50C4-10 8-5 41 0C8 4 4 10 0 50C-4 10-8 4-41 0C-8-5-4-10 0-50Z"/>
+    <g id="charm">
+      <path d="M0 0V74" fill="none" stroke="#ffe4f1" stroke-width="5" stroke-dasharray=".1 14" stroke-linecap="round"/>
+      <path fill-rule="evenodd" d="M0 81L16 110L0 139L-16 110ZM0 91L-10 110L0 129L10 110Z"/>
+    </g>
+    <g id="wing">
+      <!-- Forewing with the night sky cut out between the veins. -->
+      <path fill="#ff82c2" d="M480 630C434 486 286 350 28 273C113 382 68 503 178 579C221 611 315 625 480 630Z"/>
+      <path fill="#170b19" d="M466 616C365 494 250 461 119 380C222 470 360 489 466 616ZM458 621C332 539 248 564 160 501C229 573 351 562 458 621Z"/>
+      <path fill="#ffc8e5" d="M451 574Q339 447 143 365Q338 426 451 574Z"/>
+      <path fill="#170b19" d="M70 321C195 378 230 390 259 419C207 396 117 377 70 321Z"/>
+      <path fill="#170b19" d="M173 407C104 438 180 552 249 507C196 519 143 455 173 407Z"/>
+      <use href="#star" fill="#fff6ee" transform="translate(202 460) scale(.69)"/>
+      <use href="#star" fill="#fff6ee" transform="translate(246 482) scale(.22)"/>
+      <path d="M19 254Q283 302 443 507C244 301 120 312 19 254Z"/>
+      <path d="M19 254C87 372 30 604 251 623C13 619 86 373 19 254Z"/>
+      <path fill="#fff0d9" d="M300 595Q231 602 201 567Q252 582 300 595"/>
+      <circle cx="178" cy="551" r="6"/><circle cx="163" cy="532" r="4"/><circle cx="152" cy="515" r="2.4"/>
+      <!-- Swallowtail and the fine outer streamer. -->
+      <path fill="#ffafd8" d="M462 646C348 627 177 607 163 742C158 796 189 832 245 817C276 809 288 775 309 761C291 800 242 872 264 941C308 865 433 806 462 646Z"/>
+      <path fill="#170b19" d="M445 651C314 672 263 762 211 791C282 775 319 677 445 651ZM455 651C406 771 322 786 286 882C341 784 425 780 455 651Z"/>
+      <path fill="#ff68ae" d="M442 651C335 630 209 650 187 738Q231 691 295 696Q357 656 442 651Z"/>
+      <use href="#star" transform="translate(226 735) scale(.68)"/>
+      <path d="M158 717C116 810 200 890 272 818C214 907 93 817 158 717Z"/>
+      <path fill="#ff5da9" d="M454 692C436 826 240 889 279 1062C193 907 421 819 454 692Z"/>
+      <path fill="#ff82c2" d="M446 764C383 913 259 935 356 1102C287 937 398 901 446 764Z"/>
+      <path d="M277 1084C203 1003 197 900 246 842C205 927 231 1006 277 1084Z"/>
+      <path fill="#ffa2d1" d="M492 576C459 403 323 368 327 268C307 365 465 450 492 576Z"/>
+      <use href="#star" fill="#ff80ba" transform="translate(326 278) scale(.75)"/>
+      <use href="#charm" transform="translate(128 632) scale(.92)"/>
+      <use href="#charm" transform="translate(373 867) scale(.86)"/>
+      <use href="#star" transform="translate(99 872) scale(.52)"/>
+      <use href="#star" fill="#ff93c9" transform="translate(166 958) scale(.85)"/>
+      <use href="#star" transform="translate(201 988) scale(.32)"/>
+      <use href="#star" transform="translate(190 177) scale(.72)"/>
+      <use href="#star" fill="#ffd0ec" transform="translate(237 127) scale(.32)"/>
+      <use href="#star" fill="#ff9dcc" transform="translate(205 1121) scale(.65)"/>
+    </g>
+  </defs>
+
+  <!-- The fine orbits pass behind the moon and wings. -->
+  <circle cx="500" cy="641" r="425" fill="none" stroke="#ff96c8" stroke-width="2"/>
+  <circle cx="500" cy="641" r="451" fill="none" stroke="#ffd4ec" stroke-width="5" stroke-linecap="round" stroke-dasharray=".1 25.66"/>
+  <path fill="#170b19" d="M354 236A146 146 0 1 0 646 236A146 146 0 1 0 354 236Z"/>
+  <path d="M553 94A131 131 0 1 0 625 286A118 118 0 1 1 553 94Z"/>
+  <use href="#star" transform="translate(532 216) scale(1.38)" fill="#ff8bc4"/>
+  <use href="#star" transform="translate(594 149) scale(.55)" fill="#ffbfd9"/>
+  <use href="#star" transform="translate(577 262) scale(.33)"/>
+  <use href="#star" transform="translate(500 18) scale(.36)"/>
+  <use href="#wing"/>
+  <use href="#wing" transform="translate(1000 0) scale(-1 1)"/>
+
+  <!-- Central lozenge and its suspended star. -->
+  <path fill="#170b19" d="M500 416C516 545 525 602 630 636C526 669 512 734 500 906C488 734 474 669 370 636C475 602 484 545 500 416Z"/>
+  <path fill-rule="evenodd" d="M500 416C516 545 525 602 612 636C526 669 512 734 500 906C488 734 474 669 388 636C475 602 484 545 500 416ZM500 499C491 569 477 611 423 636C474 661 492 708 500 796C508 708 526 661 577 636C523 611 509 569 500 499Z"/>
+  <use href="#star" transform="translate(500 636) scale(1.03 1.74)" fill="#ff67ae"/>
+  <path d="M500 377V410M500 914V1150" stroke="#fff1ec" stroke-width="6" stroke-dasharray=".1 18" stroke-linecap="round"/>
+  <use href="#star" transform="translate(500 1010) scale(.8)" fill="#ff96cb"/>
+  <use href="#star" transform="translate(500 1202) scale(1.66)"/>
+  <use href="#star" transform="translate(364 1177) scale(.38)" fill="#ff87ca"/>
+  <use href="#star" transform="translate(636 1177) scale(.38)" fill="#ff87ca"/>
+  <path d="M65 971Q231 1194 447 1202Q214 1194 65 971ZM935 971Q769 1194 553 1202Q786 1194 935 971Z" fill="#ffa6d4"/>
+</svg>
