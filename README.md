@@ -7,6 +7,7 @@
 ## 사용법
 
 - 처음 열면 책이 내려앉고 표지가 열린 뒤 현재 화면의 열람 위치로 이동합니다. `건너뛰기`와 OS의 동작 줄이기 설정을 지원합니다.
+- 화면을 처음 누르거나 키보드로 조작하면 소리가 시작됩니다. 상단 음표를 눌러 배경음악과 효과음의 음량을 따로 바꾸거나 전체 음소거할 수 있습니다. 소리 설정은 이 브라우저의 `ne.book.sound.v1`에 저장하며 탭이 숨겨지면 재생을 멈춥니다.
 - 넓은 화면은 양면, 좁은 화면과 세로 태블릿은 한 면을 표시합니다. 판단 기준은 CSS 뷰포트의 너비와 비율입니다. 640px처럼 좁은 PC 창도 가독성을 위해 한 면으로 표시합니다.
 - 한 면 보기에서 왼쪽 → 오른쪽은 카메라 이동, 오른쪽 → 다음 왼쪽은 종이 넘김과 카메라 이동입니다. 반대 방향도 가능합니다.
 - 터치는 페이지 빈 부분을 좌우로 쓸어 넘깁니다. 마우스는 종이의 바깥 가장자리를 드래그합니다. 거리가 부족하면 돌아오고, 충분히 이동하거나 빠르게 놓으면 완료됩니다.
@@ -45,6 +46,8 @@
 | --- | --- |
 | `index.html`, `style.css` | 하나의 책, 독립 표지/제본/종이층, 화면 및 재질 |
 | `app.js` | 상태 전이, 입력, 카메라, 입장, 재배치, 위치 보존 |
+| `book-audio.mjs`, `petal-nocturne.mp3` | 오리지널 배경음악 Petal Nocturne의 반복 재생, 두 음량과 음소거 관리 |
+| `book-foley.mjs` | 표지, 종이, 시점 이동, 확대·축소, 책갈피, 포토카드 효과음 합성 |
 | `book-layout.mjs` | CSS 픽셀 기반 책 규격, 카드 수, 카메라, 종이층 두께 |
 | `catalog-core.mjs` | 연속된 페이지 생성, 카테고리 위치, 콘텐츠 ID 복원 |
 | `book-render.mjs` | 실제 HTML 페이지, 캐릭터 상세 창, 소속 페이지가 있는 책갈피 |
@@ -77,12 +80,15 @@ npm run test:touch
 npm run test:turn
 npm run test:album
 npm run test:portrait
+node tests/audio.mjs
 npm run test:deploy
 ```
 
 브라우저 검사에는 미리보기 서버가 실행 중이어야 합니다. `test:deploy`는 빌드된 `dist/`용 서버를 자체 시작/종료합니다. `BROWSER=webkit` 또는 `BROWSER=firefox` 환경변수로 엔진을 선택합니다. 기존 브라우저를 쓰려면 `BROWSER_EXECUTABLE`, 별도 설치된 Playwright를 쓰려면 `PLAYWRIGHT_MODULE`을 지정합니다. Windows PowerShell에서는 `$env:BROWSER='webkit'` 형식입니다.
 
 `tests/browser.mjs`는 요청된 35개 해상도 입력(중복 제외 34종), 넘김, 책갈피, 회전, HTML 선택, 핀치를 검사합니다. `tests/touch.mjs`는 Chromium CDP 터치 입력과 반복 이동 후 임시 DOM 해제를 검사합니다. `tests/turn-visual.mjs`는 일반 PC·모바일·8K의 실제 넘김 중간 프레임을 검사합니다. 결과와 스크린샷은 Git에서 제외되는 `artifacts/`에 저장합니다.
+
+`tests/audio.mjs`는 Web Audio를 지원하는 브라우저에서 음원과 효과음 신호, 음량 분리, 음소거, 설정 복원과 화면 회전을 검사합니다. Web Audio가 없으면 HTML 오디오로 배경음악만 지원하고 설정 패널 동작을 검사합니다.
 
 ## GitHub Pages
 

@@ -10,8 +10,8 @@
 <link rel="preload" href="./luna-cover.svg?v=petal-1" as="image">
 <link rel="preload" href="./moon-key.svg?v=petal-1" as="image">
 <link rel="preload" href="./paper.webp" as="image">
-<link rel="stylesheet" href="./style.css?v=petal-1">
-<script type="module" src="./app.js?v=petal-1"></script>
+<link rel="stylesheet" href="./style.css?v=nocturne-1">
+<script type="module" src="./app.js?v=nocturne-1"></script>
 </head>
 <body>
 <main id="viewport" aria-label="NE 도감" tabindex="-1" data-phase="loading">
@@ -34,6 +34,21 @@
  </div></div>
  <button id="skip" type="button">건너뛰기</button>
 </main>
+<div id="sound" hidden>
+ <button type="button" id="sound-button" aria-label="소리 설정" aria-controls="sound-panel" aria-expanded="false" title="소리 설정">
+  <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+   <path d="M11 9 25 5v16.8c0 4.6-8.7 6.1-8.7 1.9 0-2.7 4.5-4.6 6.7-3.7v-9.8l-10 3v11.1c0 4.8-8.7 6-8.7 2 0-2.8 4.4-4.6 6.7-3.8Z"/>
+   <path d="M6 3q.6 4 4 4.6Q6.6 8.2 6 12 5.4 8.2 2 7.6 5.4 7 6 3m21 9q.5 2.8 3 3.3-2.5.5-3 3.3-.5-2.8-3-3.3 2.5-.5 3-3.3"/>
+   <path class="mute-mark" d="M5 4 27 28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
+ </button>
+ <section id="sound-panel" aria-label="소리 설정" hidden>
+  <div class="sound-title"><span lang="en">Petal Nocturne</span><button type="button" id="sound-mute" aria-pressed="false">전체 음소거</button></div>
+  <label>배경음악<input type="range" id="music-level" min="0" max="100"><output for="music-level"></output></label>
+  <label>효과음<input type="range" id="effects-level" min="0" max="100"><output for="effects-level"></output></label>
+  <p id="sound-info" role="status" hidden></p>
+ </section>
+</div>
 <dialog id="character-dialog" aria-labelledby="character-name">
  <button id="close-character" class="dialog-close" aria-label="캐릭터 닫기">×</button>
  <div class="character-detail"><div class="detail-art"><img id="character-image" alt=""></div><div class="detail-copy">
